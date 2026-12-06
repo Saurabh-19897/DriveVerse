@@ -1,0 +1,18 @@
+# Project progress
+
+## Phase 01 — Repository initialization
+
+**Status:** Repository foundation present locally; architecture/security documentation updated. GitHub remote is not configured.
+
+- [x] Draft initial repository documentation and guidelines.
+- [x] Reserve monorepo directories with placeholders.
+- [x] Update architecture, stack, roadmap, deployment, security, feature feasibility, and data placement for zero-investment constraints.
+- [x] Create initial local commit and `main` / `develop` branches.
+- [ ] Confirm the intended GitHub repository owner/URL; connected GitHub account exposes no repositories.
+- [ ] Configure remote and push branches after the intended repository is identified.
+
+No Android application, Firebase resources, business functionality, dependencies, or deployment workflows have been created.
+
+## Zero-investment architecture update
+
+Completed as documentation only. Routing/geocoding, guaranteed emergency alerts, reliable background tracking, reliable TURN-backed WebRTC, cloud file backup, and production scale beyond Spark quotas remain deferred or limited. See [FEATURES.md](FEATURES.md).
