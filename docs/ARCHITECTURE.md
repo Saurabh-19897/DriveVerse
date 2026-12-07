@@ -66,3 +66,5 @@ Request foreground location only when a user enables sharing. Use adaptive inter
 - Android connectivity can return late or fail. Every shared feature must show last-sync state and provide a safe offline fallback.
 
 See [FEATURES.md](FEATURES.md) for the free, limited, and deferred feature classification. Nothing here is implemented by this architecture baseline.
+
+> Canonical expanded documentation: [architecture/ARCHITECTURE.md](architecture/ARCHITECTURE.md). This legacy document is retained to preserve existing content.

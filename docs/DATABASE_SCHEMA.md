@@ -21,3 +21,5 @@ Do not store photos, documents, or large histories in Firebase. Define retention
 Before writing data, specify field types, stable IDs, ownership, access rules, validation, maximum sizes, indexing, retention, and deletion. Rules must default-deny, verify Firebase Auth UID membership for each trip, restrict writes to the member's own fields, and enforce leader-only operations. Client-supplied role or leader fields must not grant authority. Design invite and leadership-transfer flows only if they can be secured with rules alone; otherwise defer.
 
 Location data must be minimized, consent-based, revocable, excluded from logs, and removed when sharing ends or a trip is left/completed. Test read/write denials with the Firebase Emulator Suite before any production use. Re-check current Spark quota limits and design with headroom.
+
+> Canonical expanded documentation: [technical/DATABASE_SCHEMA.md](technical/DATABASE_SCHEMA.md). This legacy document is retained to preserve existing content.

@@ -43,3 +43,5 @@
 ## Rollback and incident response
 
 Keep prior APKs and checksums locally and publish a corrected build when needed. Provide a clear way to stop location sharing and remove tester access. If service limits or outages prevent safe operation, disable the affected feature or fall back to local/manual operation rather than upgrading or incurring cost.
+
+> Canonical expanded documentation: [deployment/DEPLOYMENT.md](deployment/DEPLOYMENT.md). This legacy document is retained to preserve existing content.

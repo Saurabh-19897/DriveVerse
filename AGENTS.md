@@ -24,3 +24,9 @@
 ## Phase boundary
 
 Follow the currently authorized phase. The current task is architecture and project-foundation documentation only; do not implement business features or provision Firebase/cloud resources. Future implementation phases require explicit authorization.
+
+## Documentation source of truth
+
+Read the documentation index at docs/README.md. Stable Feature IDs and acceptance criteria live in docs/business/FEATURES.md; traceability is in docs/testing/REQUIREMENTS_TRACEABILITY_MATRIX.md; feature state is in docs/development/PROGRESS.md. Preserve root-level legacy documents and their canonical links.
+
+Do not treat proposed architecture, test specifications, quota checks or demo scenarios as implemented or verified behavior. The Supabase proposal remains unresolved against the no-separately-hosted-backend constraint; do not provision it or build against it without explicit resolution. Never weaken Realtime Database authorization to make a feature fit.

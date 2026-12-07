@@ -47,3 +47,5 @@ This assessment assumes no billing account/payment method, no paid APIs or backe
 ## Safety and privacy conditions
 
 Any approved location feature must require explicit per-trip consent, show sharing state, support revocation, use adaptive intervals, expose last update, and stop sharing when leaving/completing a trip or revoking permission. Document background notification, emergency, and WebRTC limitations.
+
+> Canonical expanded documentation: [business/FEATURES.md](business/FEATURES.md). This legacy document is retained to preserve existing content.

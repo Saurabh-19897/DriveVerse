@@ -1,0 +1,61 @@
+# Conceptual Data Model
+
+No database is configured. Candidate paths are not an approved schema. Confirm rule behavior, queries, validation and migrations before writes.
+
+| Entity | Candidate authority | Required fields/types | Owner/access | Validation and retention |
+|---|---|---|---|---|
+| Profile/preferences | Room; Auth UID identity | uid:string, displayName:string, preferences:object | User's own | Bounded strings; delete on account removal |
+| Vehicle | Room | vehicleId:string, ownerUid:string, type:enum, specs:object, odometer:int | Owner only | Range checks; local unless shared |
+| Vehicle document | App-private file | docId, vehicleId, uri, type, expiry:date? | Owner only | Local default; user delete |
+| Trip/itinerary | Room; RTDB if shared | tripId, ownerUid, leaderUid, state:enum, endpoints, waypoints:list | Members; leader transitions | Bounded; client cannot assign leader |
+| Membership | RTDB | uid, role:enum, joinedAt:epoch, readiness:enum | Member-specific | Auth UID match; no self-promotion |
+| Current location | RTDB ephemeral | lat/lon:double, accuracyM:double, recordedAt:epoch, consentVersion:string | Own UID writes; trip members read | Bounds; delete on stop, 24h safety bound |
+| Milestone/pit stop | Room; RTDB if shared | id, tripId, title, target?, state, createdBy | Leader config/member progress | Bounded, idempotent |
+| Message/signaling | RTDB if enabled | id, senderUid, text?, clientEventId, createdAt, ackState? | Trip members | Size-bounded; signaling session-scoped |
+| Emergency | Local/minimal RTDB | id, initiatorUid, type, state, timestamp, location? | Initiator/member | Consent; best effort |
+| Expense/settlement | Room; RTDB optional | id, amountMinor:int, currency, payerUid, shares:list, eventId | Member-scoped | Shares sum; deduplicate |
+| Memory/achievement | Room/files | id, tripId?, text?, uri?, metric? | User | Local; explicit export/delete |
+| Sync operation | Room | operationId, accountUid, entityId, version, createdAt, idempotencyKey | Current account | Stable ID; bounded retries; discard stale GPS |
+
+Use opaque stable IDs, bounded fields and validated timestamps. Candidate RTDB paths: /trips/{tripId}/meta/{field}, /trips/{tripId}/members/{uid}/{field}, /trips/{tripId}/locations/{uid}/current and corresponding milestones, pitStops, messages and emergencies. Root denies all; validate membership/UID/fields/leader transitions. Avoid root reads and unbounded collections. JSON examples and executable rules tests belong to authorized implementation. Supabase is unapproved; if later approved, keep private buckets/RLS and one authority per entity.
+
+## Shared field conventions
+
+- Required identifiers are stable opaque strings. Optional values are absent rather than represented by ambiguous empty values; defaults must be explicit in the final schema.
+- Relationships use owner UID, trip ID, vehicle ID and member UID. A client-created relationship never grants authorization by itself.
+- Money uses integer minor units plus ISO currency. Coordinates and measurements are finite, range-checked numbers. Timestamps are epoch values with clock-skew handling.
+- Index only fields needed by scoped queries (owner UID, trip ID, state, timestamp). Do not attach listeners at the database root.
+- Before implementation, finalize every field's required/optional status, default, maximum length, JSON shape, relationship, index, permission, retention, migration and rules expression. Emulator tests must prove both allowed and denied cases.
+
+## Illustrative entity examples
+
+These examples are synthetic and omit optional fields where not needed:
+
+~~~json
+{
+  "profile": {"uid": "u1", "displayName": "Sample"},
+  "vehicle": {"vehicleId": "v1", "ownerUid": "u1", "type": "car", "odometer": 0},
+  "vehicleDocument": {"docId": "d1", "vehicleId": "v1", "type": "insurance"},
+  "trip": {"tripId": "t1", "ownerUid": "u1", "leaderUid": "u1", "state": "draft", "waypoints": []},
+  "membership": {"uid": "u2", "role": "member", "readiness": "unknown"},
+  "currentLocation": {"lat": 0.0, "lon": 0.0, "accuracyM": 10.0, "recordedAt": 0},
+  "milestone": {"id": "m1", "tripId": "t1", "state": "pending"},
+  "message": {"id": "msg1", "senderUid": "u1", "clientEventId": "e1", "createdAt": 0},
+  "emergency": {"id": "s1", "initiatorUid": "u1", "state": "open"},
+  "expense": {"id": "x1", "amountMinor": 1250, "currency": "INR", "payerUid": "u1", "shares": []},
+  "memory": {"id": "mem1", "tripId": "t1", "text": "Sample note"},
+  "syncOperation": {"operationId": "op1", "accountUid": "u1", "entityId": "x1", "version": 1, "status": "pending"}
+}
+~~~
+
+Illustrations do not define final defaults, authorization or deployed JSON paths; confirm each during the authorized schema/rules phase.
+
+## Illustrative examples
+
+These examples contain no user data and are not deployable rules/schema:
+
+    {"vehicleId":"v1","ownerUid":"u1","type":"car","odometer":0}
+    {"tripId":"t1","ownerUid":"u1","state":"draft","waypoints":[]}
+    {"uid":"u2","role":"member","readiness":"unknown"}
+    {"lat":0.0,"lon":0.0,"accuracyM":10.0,"recordedAt":0,"consentVersion":"v1"}
+    {"id":"x1","amountMinor":0,"currency":"INR","payerUid":"u1","shares":[]}

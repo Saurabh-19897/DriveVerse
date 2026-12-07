@@ -28,3 +28,5 @@ Routing/geocoding, emergency delivery, uninterrupted background tracking, and pr
 - Target users, supported regions, and minimum Android version.
 - Detailed functional and non-functional acceptance criteria.
 - Location sharing consent, retention, and deletion behavior.
+
+> Canonical expanded documentation: [technical/SRS.md](technical/SRS.md). This legacy document is retained to preserve existing content.

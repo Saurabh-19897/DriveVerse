@@ -16,3 +16,5 @@ No Android application, Firebase resources, business functionality, dependencies
 ## Zero-investment architecture update
 
 Completed as documentation only. Routing/geocoding, guaranteed emergency alerts, reliable background tracking, reliable TURN-backed WebRTC, cloud file backup, and production scale beyond Spark quotas remain deferred or limited. See [FEATURES.md](FEATURES.md).
+
+> Canonical expanded documentation: [development/PROGRESS.md](development/PROGRESS.md). This legacy document is retained to preserve existing content.

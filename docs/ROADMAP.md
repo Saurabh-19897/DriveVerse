@@ -41,3 +41,5 @@ Use local builds/tests first. Add only lightweight GitHub Actions within include
 - Location consent, revocation, trip exit/completion, and stale-data behavior are validated.
 - Offline, reconnect, permission denial, quota exhaustion, and provider outage behaviors are documented and tested.
 - Background notifications, emergency limitations, and WebRTC failure modes are clearly stated.
+
+> Canonical expanded documentation: [development/ROADMAP.md](development/ROADMAP.md). This legacy document is retained to preserve existing content.

@@ -59,3 +59,5 @@ Without trusted Cloud Functions, invitation, membership, role-transfer, and race
 - Use Crashlytics only for diagnostics; exclude personal identifiers, precise location, document content, and tokens from logs and custom keys.
 - Provide a way to stop sharing and delete shared trip data before inviting testers.
 - Re-check official Firebase, Android, OpenFreeMap, and GitHub free-tier/security documentation before implementation and releases because quotas and terms can change.
+
+> Canonical expanded documentation: [security/SECURITY.md](security/SECURITY.md). This legacy document is retained to preserve existing content.

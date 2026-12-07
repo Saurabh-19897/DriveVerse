@@ -77,4 +77,35 @@ Installation instructions are a placeholder. There is no runnable application in
 
 ## Documentation
 
+See the [complete documentation index](docs/README.md) for business requirements, the feature catalogue, architecture decisions, technical designs, UI/UX, security/privacy, test specifications, traceability, development workflow and deployment planning. Existing root-level documents are retained for compatibility and point to expanded canonical documents.
+
+## Architecture overview
+
+~~~mermaid
+flowchart LR
+ Android[Android: Kotlin / Compose / MVVM] --> Local[Room / DataStore / private files]
+ Android --> Auth[Firebase Authentication]
+ Android --> RTDB[Firebase Realtime Database: Spark, strict rules]
+ Android --> Push[FCM: best effort]
+ Android --> Map[MapLibre / OpenFreeMap / OSM]
+ Android -. optional, quota-limited .-> Route[OpenRouteService]
+ Android -. proposed, unapproved pending boundary review .-> Supa[Supabase Free]
+~~~
+
+This is proposed architecture, not deployed functionality. Supabase Edge Functions/private Storage remain unapproved because the project constraint prohibits a separately hosted backend. See the [architecture decisions](docs/architecture/ARCHITECTURE_DECISIONS.md). Firebase Cloud Functions and Firebase Cloud Storage are prohibited.
+
+## Scope and current state
+
+The canonical catalogue contains 177 planned features across 13 modules. Nothing in it is implemented or verified. Features will not be silently removed because of free-tier limits; limited or deferred items need a documented fallback and acceptance criteria. Routing/geocoding, public map availability, emergency delivery, continuous background tracking, cloud backup and TURN-backed voice have material constraints.
+
+Phase 01 covers architecture and project-foundation documentation only. No Android application, Firebase/Supabase resources, business functionality, build pipeline or deployment has been created.
+
+## Free-tier and availability limits
+
+- Firebase remains on Spark: Realtime Database currently documents 1 GB stored, 10 GB/month downloaded and 100 simultaneous connections. Limits can interrupt shared features.
+- OpenFreeMap is free but provides no SLA; retain manual/no-map behavior.
+- Supabase Free is proposed but unapproved; projects may pause after inactivity and have bounded quotas.
+- FCM, SOS and emergency assistance are best effort. WebRTC without TURN cannot guarantee voice connectivity.
+- No billing account, payment method, paid API or paid hosting is permitted.
+
 See [`docs/`](docs/) for the initial requirements, architecture, data, security, roadmap, test planning, deployment, and progress documents. These documents describe intended direction, not implemented behavior.
