@@ -14,7 +14,7 @@
 - [API boundary](technical/API_SPECIFICATION.md)
 - [Android](technical/ANDROID_ARCHITECTURE.md)
 - [Firebase](technical/FIREBASE_INTEGRATION.md)
-- [Supabase unapproved](technical/SUPABASE_INTEGRATION.md)
+- [Supabase approved for future phases](technical/SUPABASE_INTEGRATION.md)
 - [Maps](technical/MAPS_AND_NAVIGATION.md)
 - [Tracking](technical/REALTIME_TRACKING.md)
 - [Push-to-talk](technical/PUSH_TO_TALK.md)

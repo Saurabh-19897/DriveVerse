@@ -1,0 +1,10 @@
+#!/bin/sh
+APP_BASE_NAME=${0##*/}
+DIRNAME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+CLASSPATH="$DIRNAME/gradle/wrapper/gradle-wrapper.jar"
+if [ -n "$JAVA_HOME" ]; then
+  JAVA_EXE="$JAVA_HOME/bin/java"
+else
+  JAVA_EXE=java
+fi
+exec "$JAVA_EXE" -Dorg.gradle.appname="$APP_BASE_NAME" -classpath "$CLASSPATH" org.gradle.wrapper.GradleWrapperMain "$@"

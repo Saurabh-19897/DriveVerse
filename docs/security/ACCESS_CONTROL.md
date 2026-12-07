@@ -11,10 +11,10 @@ Enforce at the database/service boundary; UI visibility is not authorization.
 | Own membership/location | None unless member | Same | Own approved fields | Same | Deny |
 | Other member private data | Deny | Deny | Minimum shared state | Minimum needed | Deny |
 | Invite/member/leader changes | Deny | Deny | Deny except approved join | Enumerated validated actions | Deny |
-| Supabase files | Deny | Own if approved | Explicit trip policy only | No automatic access | Deny |
+| Supabase files | Deny | Own only | Explicit trip policy only | No automatic access | Deny |
 
 ## RTDB rules
 Default deny at root. Verify UID and membership for exact trip. Validate path, own UID, changed keys, field bounds and transitions. Avoid broad parent grants. Never trust client role/leader values. Defer invite/rate controls if rules-only security is unproven.
 
-## Supabase (unapproved)
-If later allowed: private Storage, RLS ownership/membership, verified Firebase JWT and server-only secrets.
+## Supabase (future phase)
+Supabase Free is an approved future target, not configured in Phase 02. Use private Storage, row-level security for ownership/membership, verified Firebase JWTs where applicable, and server-only secrets. Keep one authority for each entity and validate policies before client access.

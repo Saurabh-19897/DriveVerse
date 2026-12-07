@@ -1,0 +1,195 @@
+package com.driveverse.app.ui.navigation
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.navigation.navOptions
+import com.driveverse.app.AppViewModel
+import com.driveverse.app.ui.components.BottomDestination
+import com.driveverse.app.ui.components.DriveVerseScaffold
+import com.driveverse.app.ui.components.DriveVerseTopAppBar
+import com.driveverse.app.ui.screens.ConvoyScreen
+import com.driveverse.app.ui.screens.FeaturePlaceholderScreen
+import com.driveverse.app.ui.screens.HomeDashboardScreen
+import com.driveverse.app.ui.screens.OnboardingScreen
+import com.driveverse.app.ui.screens.ProfileScreen
+import com.driveverse.app.ui.screens.SplashScreen
+import com.driveverse.app.ui.screens.TripsScreen
+import com.driveverse.app.ui.screens.VehiclesScreen
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+
+sealed class DriveVerseDestination(val route: String) {
+    data object Splash : DriveVerseDestination("splash")
+    data object Onboarding : DriveVerseDestination("onboarding")
+    data object Home : DriveVerseDestination("home")
+    data object Vehicles : DriveVerseDestination("vehicles")
+    data object Trips : DriveVerseDestination("trips")
+    data object Convoy : DriveVerseDestination("convoy")
+    data object Profile : DriveVerseDestination("profile")
+    data object Module : DriveVerseDestination("module/{moduleId}") {
+        const val ARG_MODULE_ID = "moduleId"
+        fun createRoute(moduleId: String): String =
+            "module/${URLEncoder.encode(moduleId, StandardCharsets.UTF_8.name())}"
+
+        fun decode(moduleId: String): String = URLDecoder.decode(moduleId, StandardCharsets.UTF_8.name())
+    }
+}
+
+private val mainDestinations = listOf(
+    BottomDestination("home", "Home", Icons.Default.Home),
+    BottomDestination("vehicles", "Vehicles", Icons.Default.DirectionsCar),
+    BottomDestination("trips", "Trips", Icons.Default.Map),
+    BottomDestination("convoy", "Convoy", Icons.Default.Groups),
+    BottomDestination("profile", "Profile", Icons.Default.AccountCircle),
+)
+
+@Composable
+fun DriveVerseApp(viewModel: AppViewModel, modifier: Modifier = Modifier) {
+    val navController = rememberNavController()
+    val onboardingComplete by viewModel.onboardingComplete.collectAsState()
+    val backStack by navController.currentBackStackEntryAsState()
+    val currentRoute = backStack?.destination?.route
+    val showBottomBar = (currentRoute != null && currentRoute in mainDestinations.map { it.key }) || currentRoute == DriveVerseDestination.Module.route
+
+    LaunchedEffect(onboardingComplete) {
+        if (onboardingComplete != null && currentRoute == DriveVerseDestination.Splash.route) {
+            navController.navigate(
+                if (onboardingComplete == true) DriveVerseDestination.Home.route else DriveVerseDestination.Onboarding.route,
+            ) {
+                popUpTo(DriveVerseDestination.Splash.route) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
+    DriveVerseScaffold(
+        modifier = modifier,
+        topBar = {
+            if (showBottomBar) {
+                DriveVerseTopAppBar(
+                    title = when (currentRoute) {
+                        DriveVerseDestination.Home.route -> "DriveVerse"
+                        DriveVerseDestination.Vehicles.route -> "Vehicles"
+                        DriveVerseDestination.Trips.route -> "Trips"
+                        DriveVerseDestination.Convoy.route -> "Convoy"
+                        DriveVerseDestination.Profile.route -> "Profile"
+                        else -> "DriveVerse"
+                    },
+                    canNavigateBack = currentRoute == DriveVerseDestination.Module.route,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+        },
+        bottomBar = {
+            if (showBottomBar) {
+                DriveVerseBottomNavigation(
+                    destinations = mainDestinations,
+                    selectedRoute = currentRoute,
+                    onSelect = { destination -> navController.navigateTopLevel(destination) },
+                )
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = DriveVerseDestination.Splash.route,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            composable(DriveVerseDestination.Splash.route) { SplashScreen() }
+            composable(DriveVerseDestination.Onboarding.route) {
+                OnboardingScreen(onComplete = {
+                    viewModel.completeOnboarding()
+                    navController.navigate(DriveVerseDestination.Home.route) {
+                        popUpTo(DriveVerseDestination.Onboarding.route) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                })
+            }
+            composable(DriveVerseDestination.Home.route) {
+                HomeDashboardScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) })
+            }
+            composable(DriveVerseDestination.Vehicles.route) { VehiclesScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }
+            composable(DriveVerseDestination.Trips.route) { TripsScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }
+            composable(DriveVerseDestination.Convoy.route) { ConvoyScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }
+            composable(DriveVerseDestination.Profile.route) {
+                ProfileScreen(themeMode = viewModel.themeMode.collectAsState().value, onThemeChange = viewModel::setThemeMode, onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) })
+            }
+            composable(
+                route = DriveVerseDestination.Module.route,
+                arguments = listOf(navArgument(DriveVerseDestination.Module.ARG_MODULE_ID) { type = NavType.StringType }),
+            ) { entry ->
+                val moduleId = DriveVerseDestination.Module.decode(entry.arguments?.getString(DriveVerseDestination.Module.ARG_MODULE_ID).orEmpty())
+                FeaturePlaceholderScreen(moduleId = moduleId)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DriveVerseBottomNavigation(
+    destinations: List<BottomDestination>,
+    selectedRoute: String?,
+    onSelect: (String) -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
+      Row(Modifier.fillMaxWidth().navigationBarsPadding(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        destinations.forEach { item ->
+            val selected = selectedRoute == item.key
+            Column(
+                modifier = Modifier.weight(1f).heightIn(min = 64.dp).testTag("nav-${item.key}")
+                    .clickable(role = Role.Tab, onClick = { onSelect(item.key) })
+                    .semantics { this.selected = selected },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Icon(item.icon, contentDescription = null, modifier = Modifier.size(22.dp), tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(item.label, style = MaterialTheme.typography.labelSmall, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+      }
+    }
+}
+
+private fun NavHostController.navigateTopLevel(route: String) {
+    navigate(route, navOptions {
+        popUpTo(DriveVerseDestination.Home.route) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    })
+}

@@ -1,6 +1,6 @@
 # Dependency-Aware Development Roadmap
 
-All implementation requires explicit authorization. Current boundary is architecture and project-foundation documentation only. Security, privacy, offline support and tests are gates throughout.
+Implementation is authorized one phase at a time by this roadmap and explicit project-owner instructions. Phase 02 is currently authorized. Security, privacy, offline support and tests are gates throughout.
 
 ## Phase 01 — Documentation and repository foundation
 
@@ -13,12 +13,12 @@ All implementation requires explicit authorization. Current boundary is architec
 
 ## Phase 02 — Android foundation and design system
 
-- **Objectives:** App skeleton, build conventions, accessible shell.
+- **Objectives:** Android app skeleton, build conventions, accessible design system and primary navigation shell.
 - **Dependencies:** 01
-- **Deliverables:** Android project and module boundaries.
-- **Testing:** Build/static/accessibility smoke.
+- **Deliverables:** Android source/build configuration, theme and reusable UI foundation, onboarding and primary shell screens, typed navigation, local preference foundation, and automated tests. No business-service or cloud implementation.
+- **Testing:** Debug build, unit tests, lint, and instrumentation tests when a device/emulator is available. Record actual command and result.
 - **Entry criteria:** Phase 01 approved.
-- **Exit criteria:** Repeatable documented build.
+- **Exit criteria:** Repeatable documented build, accessible foundation UI, tested preference/navigation foundation, and synchronized progress/docs. No cloud services or business feature is marked complete.
 
 ## Phase 03 — Firebase and Supabase configuration
 
@@ -26,7 +26,7 @@ All implementation requires explicit authorization. Current boundary is architec
 - **Dependencies:** 02
 - **Deliverables:** Local emulator config and rules.
 - **Testing:** Rules denial/token/RLS tests.
-- **Entry criteria:** Owner authorization, no billing, resolve Supabase boundary.
+- **Entry criteria:** Explicit Phase 03 authorization, Spark/Free only, no billing; Supabase architecture is approved but still must pass security and quota review.
 - **Exit criteria:** No secrets; rules validated.
 
 ## Phase 04 — Authentication and user management

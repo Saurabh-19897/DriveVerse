@@ -1,7 +1,7 @@
 # UI/UX Guidelines
 
 ## Visual direction
-Create an original, calm automotive-inspired design: warm light surfaces, deep navy/charcoal dark surfaces, teal primary actions, amber caution and red for danger. Check WCAG 2.2 AA contrast and never use color alone. Follow system theme with override.
+Create an original, premium automotive-inspired design. Brand palette: Deep Navy `#0B1220`, Midnight Blue `#111C2E`, Electric Blue `#2563EB`, Cyan `#06B6D4`, Emerald `#22C55E`, Amber `#F59E0B`, Emergency Red `#EF4444`, Light Background `#F4F7FB`, and Light Surface `#FFFFFF`. Derive accessible semantic tokens for text, surfaces, borders and actions; verify WCAG 2.2 AA contrast and never use color alone. Support light, dark, and system-default themes. The tagline is “Every Road. Every Journey. Together.”
 
 ## Tokens and components
 Use platform sans-serif, scalable type (16sp body baseline), 4dp spacing rhythm, and at least 48dp touch targets. Material 3 uses original DriveVerse tokens; label unfamiliar icons; use verb-first buttons and confirm destructive actions.

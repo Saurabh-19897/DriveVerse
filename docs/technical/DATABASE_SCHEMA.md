@@ -17,7 +17,7 @@ No database is configured. Candidate paths are not an approved schema. Confirm r
 | Memory/achievement | Room/files | id, tripId?, text?, uri?, metric? | User | Local; explicit export/delete |
 | Sync operation | Room | operationId, accountUid, entityId, version, createdAt, idempotencyKey | Current account | Stable ID; bounded retries; discard stale GPS |
 
-Use opaque stable IDs, bounded fields and validated timestamps. Candidate RTDB paths: /trips/{tripId}/meta/{field}, /trips/{tripId}/members/{uid}/{field}, /trips/{tripId}/locations/{uid}/current and corresponding milestones, pitStops, messages and emergencies. Root denies all; validate membership/UID/fields/leader transitions. Avoid root reads and unbounded collections. JSON examples and executable rules tests belong to authorized implementation. Supabase is unapproved; if later approved, keep private buckets/RLS and one authority per entity.
+Use opaque stable IDs, bounded fields and validated timestamps. Candidate RTDB paths: /trips/{tripId}/meta/{field}, /trips/{tripId}/members/{uid}/{field}, /trips/{tripId}/locations/{uid}/current and corresponding milestones, pitStops, messages and emergencies. Root denies all; validate membership/UID/fields/leader transitions. Avoid root reads and unbounded collections. JSON examples and executable rules tests belong to an authorized integration phase. Supabase Free is an approved future target; keep private buckets/RLS and one authority per entity. No schema or cloud resource is configured in Phase 02.
 
 ## Shared field conventions
 

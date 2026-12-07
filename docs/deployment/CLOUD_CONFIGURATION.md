@@ -1,6 +1,6 @@
 # Cloud Configuration — Future Instructions Only
 
-No cloud changes executed. Do not provision in Phase 01. No billing account/payment, Blaze, Firebase Functions/Storage, SMS, paid API or service.
+No cloud changes executed. Phase 02 authorizes Android foundation work only. No billing account/payment, Blaze, Firebase Functions/Storage, SMS, paid API or service is permitted.
 
 ## Firebase Spark (only after Phase 03 authorization)
 1. Confirm ownership and no linked billing account.
@@ -11,8 +11,8 @@ No cloud changes executed. Do not provision in Phase 01. No billing account/paym
 6. Enable FCM/Crashlytics/App Distribution only if needed; verify current no-cost eligibility.
 7. Monitor quota and degrade locally; never auto-upgrade.
 
-## Supabase Free (unapproved)
-Do not create project until separate-backend conflict is resolved. If approved: no payment details, private bucket, RLS, verified Firebase tokens, trusted secrets and quota/pause tests.
+## Supabase Free (approved future target only)
+Do not create or configure a project in Phase 02. In its separately authorized integration phase: no payment details, private buckets, strict RLS, verified Firebase tokens where applicable, protected secrets, and quota/pause behavior must be reviewed before use.
 
 ## OpenRouteService
 Verify current free limits, terms, key restrictions, cache and privacy. APK keys are extractable; use only approved design. No unapproved proxy; manual fallback.

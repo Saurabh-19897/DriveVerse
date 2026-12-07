@@ -5,7 +5,7 @@
 ## Non-negotiable constraints
 
 - Use free tiers and local tools only. No paid API, hosting, billing account, credit card, or Firebase Blaze upgrade.
-- Do not enable Google Cloud billing. Do not add Cloud Functions, Cloud Storage, Google Maps Platform, or a separately hosted backend.
+- Do not enable Google Cloud billing. Do not add Cloud Functions, Cloud Storage, Google Maps Platform, or paid hosting. The approved future hybrid target is Firebase Spark plus Supabase Free; neither service is configured in Phase 02.
 - Never place service account credentials, signing keys, or server secrets in the Android app or repository.
 - Prefer graceful local-only behavior when a free service is unavailable or at quota.
 
@@ -19,17 +19,17 @@
 | Preferences | DataStore |
 | Portable interchange | JSON; documents and photos remain local unless explicitly exported |
 | Identity | Firebase Authentication, email/password and Google sign-in; no SMS |
-| Shared trip data | Firebase Realtime Database, Spark plan only |
+| Shared trip data | Firebase Realtime Database, Spark plan only; Supabase Free for the specifically documented future data needs |
 | Crash reports | Firebase Crashlytics |
 | Maps | MapLibre Native Android with OpenFreeMap tiles and OpenStreetMap data |
 | Device location | Android Location Services, permission-aware and adaptive |
 | QR | ZXing |
 | Notifications | Android local notifications; FCM only for best-effort cloud notices |
-| Optional voice | WebRTC peer-to-peer exploration without a paid or self-hosted TURN service |
+| Optional voice | WebRTC exploration with a no-cost self-hosted Coturn option and recorded-message fallback, subject to later implementation and hosting limits |
 | Source control / CI | GitHub and GitHub Actions within included free quota |
 | Distribution | Direct signed APK; Firebase App Distribution when available on Spark |
 
-No .NET, ASP.NET Core, SignalR, PostgreSQL, Firebase Cloud Functions, Firebase Cloud Storage, Google Maps/Routes/Places APIs, SMS authentication, or external backend.
+No .NET, ASP.NET Core, SignalR, paid PostgreSQL hosting, Firebase Cloud Functions, Firebase Cloud Storage, Google Maps/Routes/Places APIs, or SMS authentication. Supabase Free is approved only as a future target; this foundation phase does not configure it.
 
 ## Clean Architecture boundaries
 
@@ -49,7 +49,7 @@ Repositories must allow Firebase or Room implementations to be replaced without 
 
 ## Firebase and Spark design
 
-Firebase is a managed identity/shared-data provider, not a general-purpose backend. Realtime Database access must be denied by default and scoped to the authenticated user and specific trip. A trip member may read only trip data they belong to; only the current leader may perform leader-only operations. Rules must validate ownership, shape, and allowed fields on every write. Clients must not be trusted to grant themselves membership or leader status. Design and test rules before any data is written.
+Firebase is a managed identity/shared-data provider, not a general-purpose backend. Realtime Database access must be denied by default and scoped to the authenticated user and specific trip. A trip member may read only trip data they belong to; only the current leader may perform leader-only operations. Rules must validate ownership, shape, and allowed fields on every write. Clients must not be trusted to grant themselves membership or leader status. Design and test rules before any data is written. Supabase use in a future authorized phase requires private storage and strict row-level security with a single documented authority for each entity.
 
 Firebase currently documents Spark Realtime Database allowances of 1 GB stored, 10 GB downloaded per month, and 100 simultaneous connections. Exceeding storage/download limits can make the app unavailable until limits reset; additional connections can be rejected. Treat these as hard ceilings, verify the current [Realtime Database limits](https://firebase.google.com/docs/database/usage/limits) and [Spark billing behavior](https://firebase.google.com/docs/database/usage/billing) before provisioning, and design with headroom. Scope listeners to the smallest path, detach listeners when screens/trips close, avoid whole-tree reads, throttle/coalesce location writes, and bound retention. Never promise scale beyond the Spark cap.
 
@@ -62,7 +62,7 @@ Request foreground location only when a user enables sharing. Use adaptive inter
 ## Connectivity limitations
 
 - FCM is no-cost, but delivery timing depends on platform/network conditions and is not a safety or emergency channel. Local notifications work only on that device and are subject to permission and OS scheduling.
-- WebRTC direct peer connections may work when network NAT/firewall conditions allow. STUN alone cannot guarantee connectivity; TURN relay normally requires a service with real operating costs. Do not claim reliable voice without paid infrastructure. Defer TURN-backed calling; any direct-peer prototype is optional and best-effort.
+- WebRTC direct peer connections may work when network NAT/firewall conditions allow. STUN alone cannot guarantee connectivity. The approved future design may use self-hosted Coturn only within zero-investment constraints; availability and capacity are not guaranteed. Keep recorded-message fallback local and explicit.
 - Android connectivity can return late or fail. Every shared feature must show last-sync state and provide a safe offline fallback.
 
 See [FEATURES.md](FEATURES.md) for the free, limited, and deferred feature classification. Nothing here is implemented by this architecture baseline.

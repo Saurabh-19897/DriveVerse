@@ -11,7 +11,7 @@
 - [ ] Confirm the intended GitHub repository owner/URL; connected GitHub account exposes no repositories.
 - [ ] Configure remote and push branches after the intended repository is identified.
 
-No Android application, Firebase resources, business functionality, dependencies, or deployment workflows have been created.
+An Android Phase 02 foundation and design system have since been implemented; see the canonical [development/PROGRESS.md](development/PROGRESS.md) for current status and verification evidence. Firebase resources and business functionality remain unimplemented.
 
 ## Zero-investment architecture update
 

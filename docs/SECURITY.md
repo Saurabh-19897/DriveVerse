@@ -7,7 +7,7 @@
 - Never enable Firebase Blaze or Google Cloud billing; do not attach a payment method.
 - Never commit service-account credentials, signing keys/keystores, signing passwords, private API credentials, `.env` secrets, runtime user data, or personal location data.
 - Do not put server credentials in the Android app. Android Firebase configuration is extractable by design; authorization comes from Firebase Authentication and strict rules.
-- No SMS authentication, Cloud Functions, Cloud Storage, Google Maps APIs, paid APIs, or separately hosted backend.
+- No SMS authentication, Cloud Functions, Cloud Storage, Google Maps APIs, paid APIs, or paid hosting. Supabase Free is approved as a future target and must use strict RLS; it is not configured in Phase 02.
 - Keep dependencies minimal and reviewed; reject dependencies with payment requirements.
 
 ## Authentication and session handling

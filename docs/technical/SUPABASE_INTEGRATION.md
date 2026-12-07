@@ -1,5 +1,5 @@
-# Supabase Integration Plan — Unapproved
+# Supabase Integration Plan — Approved, Future Phase Only
 
-Supabase Free, Edge Functions and private Storage appear in the target stack but conflict with the instruction against a separately hosted backend. No project, CLI config, migration, function or bucket is authorized/created. Defer until boundary is resolved.
+The project owner approved Supabase Free Edge Functions and private Storage as part of the hybrid Firebase/Supabase architecture. No project, CLI config, migration, function or bucket is created in Phase 02. Configure only in an explicitly authorized later phase and never enable billing or require a payment method.
 
-If later approved: private buckets, RLS ownership/membership, trusted TypeScript functions verifying Firebase JWT signature/issuer/audience/expiry, server-only service-role secrets. Current checked Free terms show 2 projects, 500 MB DB/project, 1 GB Storage, 5 GB cached + 5 GB uncached egress, 500k function invocations and inactivity pause after one week. Recheck; do not assume backup/SLA.
+When the approved integration phase begins: use private buckets, RLS ownership/membership, and trusted TypeScript functions that verify Firebase JWT signature, issuer, audience and expiry and check membership. Keep service-role secrets server-side. Free-tier limits and inactivity pause behavior must be rechecked against official terms at that time; no SLA or uninterrupted availability is assumed. This document is an approved plan, not implemented or verified integration.

@@ -1,6 +1,6 @@
 # System Architecture
 
-**Status:** Proposed only. No app, cloud resource or provider integration exists.
+**Status:** Approved target architecture; Phase 02 app foundation is in progress. No cloud resource or provider integration has been configured.
 
 ## System context
 ~~~mermaid
@@ -12,10 +12,10 @@ flowchart LR
  App --> FCM[FCM best effort]
  App --> Maps[MapLibre / OpenFreeMap / OSM]
  App -. optional .-> ORS[OpenRouteService]
- App -. proposed, unresolved .-> Edge[Supabase Edge Functions]
+ App -. future, approved .-> Edge[Supabase Edge Functions]
  Edge --> Store[Supabase private Storage]
 ~~~
-Supabase and OpenRouteService are proposed, not provisioned. Supabase use conflicts with the no-separately-hosted-backend constraint and remains unapproved pending resolution. Manual/local fallback is required. No Firebase Cloud Functions, Firebase Cloud Storage, paid Maps or rented server.
+Firebase Spark and Supabase Free are approved for their roadmap phases. Supabase Edge Functions and private Storage are approved trusted-service components, but no resources are configured or deployed in Phase 02. OpenRouteService remains subject to free quota, key/privacy review, and manual fallback. No Firebase Cloud Functions, Firebase Cloud Storage, paid Maps, paid hosting, or billing.
 
 ## Dependency architecture
 ~~~mermaid
@@ -32,7 +32,7 @@ flowchart TB
 Dependencies point inward. Keep platform/provider SDK types out of domain.
 
 ## Data, identity, and failure
-Room is authoritative for local-only data; RTDB only for deliberately shared trip state. Avoid dual writes without one authority. Firebase Auth identifies users, but rules independently validate authenticated trip membership, ownership and leader authority on every operation. Proposed Supabase functions must verify Firebase token signature, issuer, audience and expiry, then check membership. FCM is no-cost but best effort.
+Room is authoritative for local-only data; RTDB only for deliberately shared trip state. Avoid dual writes without one authority. Firebase Auth identifies users, but rules independently validate authenticated trip membership, ownership and leader authority on every operation. Approved Supabase functions must verify Firebase token signature, issuer, audience and expiry, then check membership. FCM is no-cost but best effort.
 
 Location requires explicit per-trip consent; show sharing state and timestamp, stop on leave/completion/sign-out/permission loss/revocation, and remove ephemeral location. Never replay location as live after reconnect. Bound listeners/history, coalesce writes and detach listeners. Map service has no SLA; route and voice may fail. Never auto-upgrade.
 
@@ -70,9 +70,9 @@ flowchart TB
  Prefs[Small preferences] --> DataStore[DataStore]
  Docs[Photos and documents] --> Private[App-private files]
  Shared[Opt-in trip and current location] --> RTDB[Firebase RTDB Spark]
- Optional[Cloud backup proposal] -. pending approval .-> Supa[Supabase private bucket]
+ Optional[Approved cloud backup, future phase] -. opt-in and quota constrained .-> Supa[Supabase private bucket]
 ~~~
-Files remain local by default; Firebase Cloud Storage is prohibited. Supabase backup is unapproved.
+Files remain local by default; Firebase Cloud Storage is prohibited. Supabase private Storage is approved for later authorized phases and remains unconfigured.
 
 ## WebRTC lifecycle
 ~~~mermaid
@@ -87,7 +87,7 @@ sequenceDiagram
  A<->>B: Direct media if network permits
  A->>A: Stop, revoke mic and clear session state
 ~~~
-This is a candidate only. STUN cannot guarantee connectivity and no free TURN relay is assumed.
+WebRTC is approved for a later phase. STUN cannot guarantee connectivity; Coturn may be self-hosted only on infrastructure with no cost and no billing requirement, otherwise voice may fail. No relay or connectivity guarantee is assumed.
 
 ## Offline synchronization
 ~~~mermaid

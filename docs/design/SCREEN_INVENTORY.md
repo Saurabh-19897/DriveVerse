@@ -1,6 +1,6 @@
 # Screen Inventory
 
-Planning inventory: one entry per feature (177). Complex interactions are for stationary use.
+Planning inventory: one entry per feature (177). Complex interactions are for stationary use. The approved Android shell uses Home, Vehicles, Trips, Convoy, and Profile as its five bottom destinations; all other modules remain available through nested or contextual routes. Phase 02 previews must label any sample content as preview data.
 
 | Screen ID | Feature/module | Purpose | Components | Actions | Navigation | Validation | Loading/error/empty states |
 |---|---|---|---|---|---|---|
