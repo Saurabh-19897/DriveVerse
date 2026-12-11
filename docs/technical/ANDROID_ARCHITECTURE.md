@@ -1,13 +1,13 @@
 # Android Architecture Blueprint
 
-**Status:** Phase 02 implementation in progress. Cloud integrations remain excluded from this phase.
+**Status:** Phase 02 Android foundation is present. Phase 03 Firebase/Supabase/map/provider adapters and local configuration are implemented; Android unit tests, lint and debug assembly passed. Supabase SQL and live-service checks remain pending; no live cloud resources are deployed.
 
 ## Baseline
 
 - Native Android application using Kotlin, Jetpack Compose, and Material 3.
 - MVVM presentation with Clean Architecture dependency direction: presentation → domain → data implementations; domain remains platform-independent.
 - Application ID `com.driveverse.app`; minimum API 26; Kotlin, Compose, Material 3, MVVM/Clean Architecture, Hilt, Gradle Kotlin DSL, version catalog, Room, and DataStore. Compile/target SDK and exact stable tool versions are recorded by the Android build configuration.
-- Keep Firebase, Supabase, maps, location, and communications integrations outside this foundation. The hybrid Firebase Spark/Supabase Free architecture is approved for later phases; no cloud resource is configured here.
+- Firebase/Supabase/map/notification SDK details stay inside integration and data layers. The hybrid Firebase Spark/Supabase Free architecture is mandatory; current cloud source/configuration is local only.
 - Keep local-first data and zero-investment constraints. Do not add billing, paid dependencies, Cloud Functions, Cloud Storage, SMS, or Google Maps APIs.
 
 ## Proposed source boundaries
@@ -40,9 +40,8 @@ This is a proposed package map, not a declaration that these packages or feature
 
 - Compose screens render immutable UI state and emit user actions. ViewModels expose lifecycle-aware `StateFlow`; coroutine work follows lifecycle cancellation.
 - Represent loading, content, empty, offline, permission-denied, stale, and recoverable-error states explicitly. Use typed operation results rather than swallowed exceptions.
-- Inject coroutine dispatchers and adapters at boundaries. Hilt is the proposed dependency injection framework; no DI graph is implemented.
-- Room is intended for structured local records when a later phase defines entities. DataStore is intended for small preferences. This foundation does not define the business schema; follow `DATABASE_SCHEMA.md` when authorized.
-- Theme and onboarding preferences are candidate foundation-only settings. No persistence behavior is implemented.
+- Hilt is implemented. Phase 03 bindings provide Firebase Auth/RTDB, ConnectivityMonitor, notification router/preferences, Edge Function route/place/storage adapters and map configuration.
+- Room is available for local structured records but has no Phase 04 business entities. DataStore persists foundation preferences; notification category opt-ins use app-private preferences and default off.
 - Logging must exclude credentials, tokens, precise location, contacts, documents, and runtime user data.
 - Permission and connectivity abstractions do not themselves request location or start network services. Location requires explicit trip-scoped consent and must stop on exit, completion, or revocation.
 - Realtime Database access must wait for strict authenticated, trip-member-specific rules and leader-only permissions to be validated. Client UI state is never authorization.
@@ -61,8 +60,8 @@ Use one central typed route model with explicit argument types and state restora
 
 Pinned dependency versions are defined in `android/gradle/libs.versions.toml`. They were selected from official stable release and compatibility documentation. Recheck them when upgrading; avoid dynamic versions and unnecessary dependencies.
 
-When implementation is authorized, establish debug/release variants, `BuildConfig`, manifest, resources, launcher assets, unit/instrumentation test configurations, and lint. Record commands, environment, date, and actual results. Emulator-dependent checks must be marked not run when no device is available. No build or test is claimed by this blueprint.
+Phase 02 established the debug/release variants, `BuildConfig`, manifest/resources, unit/instrumentation test configurations and lint. Phase 03 updated the cloud adapters and dependencies. On 2026-12-09, Android debug assembly, 12 unit tests, lint and APK secret scanning passed in a staged writable checkout; OneDrive denied build outputs in the project checkout. Instrumentation tests were not run because no AVD/device is configured. See `development/PROGRESS.md` and `deployment/PREREQUISITES.md` for the exact environment and limitations.
 
-## Phase 02 boundaries and prerequisites
+## Phase 03 integration boundaries and prerequisites
 
-Phase 02 authorizes Android code, Gradle files, launcher assets, tests, and documentation updates. Cloud configuration, business service integrations, and Phase 03 work remain out of scope. See `development/PROGRESS.md`, `development/ROADMAP.md`, and `deployment/PREREQUISITES.md`.
+Phase 03 authorizes Android infrastructure adapters, Firebase configuration/rules, Supabase Edge Functions/migrations, MapLibre and OpenRouteService integration, local emulators and automated tests. Debug Firebase defaults to `demo-driveverse` emulators; release Firebase remains disabled until explicit local opt-in and a matching registration. Complete user/profile flows, trip planning, convoy management, tracking and other business features remain Phase 04 or later. See `development/PROGRESS.md`, `development/ROADMAP.md`, and `deployment/PREREQUISITES.md`.

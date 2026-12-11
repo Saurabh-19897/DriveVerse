@@ -80,7 +80,12 @@ private val mainDestinations = listOf(
 )
 
 @Composable
-fun DriveVerseApp(viewModel: AppViewModel, modifier: Modifier = Modifier) {
+fun DriveVerseApp(
+    viewModel: AppViewModel,
+    modifier: Modifier = Modifier,
+    initialNotificationRoute: String? = null,
+    onNotificationRouteConsumed: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val onboardingComplete by viewModel.onboardingComplete.collectAsState()
     val backStack by navController.currentBackStackEntryAsState()
@@ -95,6 +100,16 @@ fun DriveVerseApp(viewModel: AppViewModel, modifier: Modifier = Modifier) {
                 popUpTo(DriveVerseDestination.Splash.route) { inclusive = true }
                 launchSingleTop = true
             }
+        }
+    }
+
+    LaunchedEffect(initialNotificationRoute, onboardingComplete) {
+        val target = initialNotificationRoute
+        if (target != null && onboardingComplete != null) {
+            if (onboardingComplete == true && target in setOf("home", "vehicles", "trips")) {
+                navController.navigateTopLevel(target)
+            }
+            onNotificationRouteConsumed()
         }
     }
 

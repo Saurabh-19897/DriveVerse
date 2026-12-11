@@ -1,6 +1,18 @@
-# Conceptual Data Model
+# Data Model and Phase 03 Infrastructure Schema
 
-No database is configured. Candidate paths are not an approved schema. Confirm rule behavior, queries, validation and migrations before writes.
+No live cloud database is configured. Phase 03 adds local Firebase rules and a Supabase migration. Business paths below remain conceptual; do not enable them until membership/leader authorization and emulator tests are implemented.
+
+## Implemented local infrastructure paths
+
+| Store/path | Shape | Access and validation | Status |
+|---|---|---|---|
+| RTDB `/deviceTokens/{uid}/{deviceKey}` | `{token:string, platform:"android", updatedAt:number}` | Only authenticated `uid` matching path can read/write; exactly three fields; bounded token; Android platform; timestamp no more than one day old and not future. Client also checks current auth UID. | Rules and emulator tests added; live deployment pending. |
+| Supabase `storage.buckets` | Five private buckets: profile photos, vehicle docs/images, trip memories, voice messages | Direct `anon`/`authenticated` access blocked by a restrictive `storage.objects` policy; Edge Function verifies owner-hash path. | Local migration added; no live buckets. |
+| Supabase `public.api_rate_limit_events` | `event_id`, `subject_hash`, `scope`, `requested_at` | RLS enabled; client privileges revoked; service-role-only atomic RPC; subject is SHA-256 hashed; per-subject/scope advisory lock; rolling windows; events older than 24 hours pruned during limiter calls. | Local migration added; 13 pgTAP assertions pending execution. |
+
+The only Realtime Database data path available in Phase 03 is device-token infrastructure. No profile, vehicle, trip, member, location, milestone, message or emergency path is open. Current location is not collected by this integration.
+
+## Future business model (not implemented)
 
 | Entity | Candidate authority | Required fields/types | Owner/access | Validation and retention |
 |---|---|---|---|---|
@@ -17,7 +29,7 @@ No database is configured. Candidate paths are not an approved schema. Confirm r
 | Memory/achievement | Room/files | id, tripId?, text?, uri?, metric? | User | Local; explicit export/delete |
 | Sync operation | Room | operationId, accountUid, entityId, version, createdAt, idempotencyKey | Current account | Stable ID; bounded retries; discard stale GPS |
 
-Use opaque stable IDs, bounded fields and validated timestamps. Candidate RTDB paths: /trips/{tripId}/meta/{field}, /trips/{tripId}/members/{uid}/{field}, /trips/{tripId}/locations/{uid}/current and corresponding milestones, pitStops, messages and emergencies. Root denies all; validate membership/UID/fields/leader transitions. Avoid root reads and unbounded collections. JSON examples and executable rules tests belong to an authorized integration phase. Supabase Free is an approved future target; keep private buckets/RLS and one authority per entity. No schema or cloud resource is configured in Phase 02.
+Use opaque stable IDs, bounded fields and validated timestamps. Candidate RTDB paths: `/trips/{tripId}/meta/{field}`, `/trips/{tripId}/members/{uid}/{field}`, `/trips/{tripId}/locations/{uid}/current` and corresponding milestones, pitStops, messages and emergencies. These remain locked. Before enabling any path, validate membership/UID/fields/leader transitions, avoid root reads and unbounded collections, and add positive/negative emulator tests. Supabase private buckets and the rate-limit migration are defined locally, but no live schema or resource is configured. Choose one authority per entity.
 
 ## Shared field conventions
 

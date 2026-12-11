@@ -28,7 +28,14 @@ functions/.firebase/
 .env
 .env.*
 !.env.example
+!**/.env.example
 *.env
+**/.firebase/
+**/firebase-debug.log
+**/database-debug.log
+**/ui-debug.log
+supabase/.temp/
+supabase/.branches/
 serviceAccount*.json
 *service-account*.json
 firebase-adminsdk-*.json

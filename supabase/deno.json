@@ -1,0 +1,13 @@
+{
+  "tasks": {
+    "test": "deno test functions/tests"
+  },
+  "compilerOptions": {
+    "strict": true
+  },
+  "fmt": {
+    "lineWidth": 110,
+    "semiColons": true,
+    "singleQuote": false
+  }
+}

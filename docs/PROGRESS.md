@@ -11,7 +11,7 @@
 - [ ] Confirm the intended GitHub repository owner/URL; connected GitHub account exposes no repositories.
 - [ ] Configure remote and push branches after the intended repository is identified.
 
-An Android Phase 02 foundation and design system have since been implemented; see the canonical [development/PROGRESS.md](development/PROGRESS.md) for current status and verification evidence. Firebase resources and business functionality remain unimplemented.
+An Android Phase 02 foundation and Phase 03 local cloud-integration foundation have since been implemented; see the canonical [development/PROGRESS.md](development/PROGRESS.md) for current status and verification evidence. Firebase Spark and Supabase Free projects are confirmed read-only, but no Phase 03 rules, database migration, bucket, or Edge Function has been deployed remotely. Business features remain unimplemented.
 
 ## Zero-investment architecture update
 

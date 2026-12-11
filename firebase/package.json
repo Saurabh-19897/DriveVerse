@@ -1,0 +1,14 @@
+{
+  "name": "driveverse-firebase-rules-tests",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Emulator tests for DriveVerse Realtime Database rules",
+  "scripts": {
+    "test": "firebase --config ../firebase.json emulators:exec --project demo-driveverse --only auth,database \"npm run test:rules:unit\"",
+    "test:rules:unit": "node --test tests/database.rules.test.cjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.0",
+    "firebase": "12.6.0"
+  }
+}

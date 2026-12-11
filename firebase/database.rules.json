@@ -1,0 +1,27 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "deviceTokens": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$deviceKey": {
+          ".write": "auth != null && auth.uid === $uid && $deviceKey.matches(/^[A-Za-z0-9_-]{1,128}$/)",
+          ".validate": "newData.hasChildren(['token', 'platform', 'updatedAt']) && newData.getPriority() === null",
+          "token": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 4096"
+          },
+          "platform": {
+            ".validate": "newData.val() === 'android'"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 86400000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

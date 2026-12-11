@@ -2,6 +2,19 @@
 
 Every case starts at **NOT RUN**. These are specifications, not execution evidence. Two cases are defined for each of 177 features, plus cross-cutting cases.
 
+## Phase 03 infrastructure execution cases
+
+The records below cover local integration foundations only; they do not change the status of the business-feature cases in this document.
+
+| Test case ID | Scope | Evidence | Result |
+|---|---|---|---|
+| P3-ANDROID-001 | Android compile, unit tests, lint and debug APK | Gradle 9.4.1/JDK 21 staged writable checkout; detailed environment in [TEST_STRATEGY.md](TEST_STRATEGY.md). | PASS — 12 unit tests; lint, `assembleDebug`, and APK server-secret scan passed. |
+| P3-FIREBASE-001 | Auth/RTDB emulator authorization | `firebase/` test suite on `demo-driveverse`. | PASS — 5 tests, including default denial, own-token access and locked trip paths. |
+| P3-SUPABASE-001 | Edge Function JWT, request, storage, notification and provider tests | `deno task test` plus `deno check` on four function entrypoints. | PASS — 30 tests; all four entrypoints type-check. Includes validation-only contract, FCM payload, recipient rejection and sanitized diagnostic tests. |
+| P3-SUPABASE-002 | SQL RLS, private buckets and rolling rate-limit behavior | `supabase/tests/security.sql`; `supabase test db`. | PASS — 13 pgTAP assertions against the local stack. Remote migration not deployed. |
+| P3-DEVICE-001 | Instrumentation and on-device visual review | Android emulator/device. | NOT RUN — ADB could not start on port 5037, so a connected device or emulator could not be enumerated. The checked-in debug configuration defaults to `demo-driveverse`; live Firebase is disabled. |
+| P3-LIVE-001 | Live Firebase/Supabase/provider configuration | Read-only endpoint probes; least-privilege IAM and explicit deployment authorization still required. | PARTIAL — local Firebase project/package values match; allowlists match; service-account JSON has expected fields and project ID. OAuth identity and effective IAM remain unverified. Pre-restart local Edge logs contain no reproduced 400; the runtime is absent after restart and its endpoint is unreachable. No real-token validation or push occurred; no cloud mutation occurred. Firebase Spark/Supabase Free last confirmed read-only 2026-12-09. |
+
 | Test Case ID | Feature ID | Preconditions | Test data | Execution steps | Expected result | Priority | Test type | Initial status |
 |---|---|---|---|---|---|---|---|---|
 | TST-001 | USR-001 | Authorized test account and prerequisites | Valid user-owned data; consent only if needed | Open flow; enter valid data; complete splash screen and onboarding. | Result is shown/saved once within role and privacy rules; state is visible. | P2 | Functional | NOT RUN |

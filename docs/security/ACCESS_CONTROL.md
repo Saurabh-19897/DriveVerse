@@ -14,7 +14,7 @@ Enforce at the database/service boundary; UI visibility is not authorization.
 | Supabase files | Deny | Own only | Explicit trip policy only | No automatic access | Deny |
 
 ## RTDB rules
-Default deny at root. Verify UID and membership for exact trip. Validate path, own UID, changed keys, field bounds and transitions. Avoid broad parent grants. Never trust client role/leader values. Defer invite/rate controls if rules-only security is unproven.
+Current Phase 03 rules deny the root and every business path. The sole exception is `/deviceTokens/{uid}/{deviceKey}` for authenticated users whose UID matches the path. Token structure, platform and timestamps are validated. No trip membership, location, invitation, message or leader action is available. Add business paths only with emulator-proven member/leader checks; never trust client role values.
 
-## Supabase (future phase)
-Supabase Free is an approved future target, not configured in Phase 02. Use private Storage, row-level security for ownership/membership, verified Firebase JWTs where applicable, and server-only secrets. Keep one authority for each entity and validate policies before client access.
+## Supabase Phase 03
+Supabase direct client storage access is denied for the five DriveVerse private buckets by a restrictive policy. Edge Functions verify Firebase JWT signature, issuer, audience, expiration, UID and owner-hash path before operations. The rate-limit event table and RPC are server-only. The development notification sender reads the caller's token records with their Firebase ID token under the UID rule; the service account has no RTDB scope. No trip membership/file sharing policy is implemented. Firebase emulator rules passed 5/5, Deno tests passed 26/26, and local pgTAP passed 13/13. Local unauthenticated route/notification calls returned 401. Live FCM and authenticated RTDB remain unverified; the Firebase service-account JSON is empty and no remote migration/function was deployed.

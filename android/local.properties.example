@@ -1,0 +1,15 @@
+# Copy values into android/local.properties; do not replace the real local.properties file.
+sdk.dir=C\:\\Android\\Sdk
+firebase.projectId=demo-driveverse
+firebase.useEmulators=true
+firebase.useLive=false
+firebase.authEmulatorHost=10.0.2.2
+firebase.authEmulatorPort=9099
+firebase.databaseEmulatorHost=10.0.2.2
+firebase.databaseEmulatorPort=9000
+# Optional local Supabase API values. The publishable key is a public identifier.
+supabase.url=http://10.0.2.2:54321
+supabase.projectRef=
+supabase.publishableKey=
+map.styleUrl=https\://tiles.openfreemap.org/styles/liberty
+diagnostics.crashlyticsEnabled=false

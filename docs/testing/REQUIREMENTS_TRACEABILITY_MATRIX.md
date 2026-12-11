@@ -2,6 +2,16 @@
 
 **Document coverage: 177/177 features** map to a BR, story, technical requirement key, two test cases, phase and acceptance criteria. TECH keys are planning placeholders. Coverage is documentation coverage, not evidence of implementation or test execution.
 
+Phase 03 infrastructure verification is tracked separately from the 177 business features:
+
+| Infrastructure test case | Area | Evidence/status |
+|---|---|---|
+| P3-ANDROID-001 | Android build, unit tests, lint and debug APK | Staged build, 12 unit tests, lint, APK assembly and APK secret scan passed. See [TEST_STRATEGY.md](TEST_STRATEGY.md). |
+| P3-FIREBASE-001 | Firebase emulator RTDB rules | 5/5 passed against `demo-driveverse`. |
+| P3-SUPABASE-001 | Edge Function unit/type tests | Current `deno task test`: 30/30 passed; all four entrypoints pass `deno check`, including validation-only request and sanitized FCM diagnostics. |
+| P3-SUPABASE-002 | SQL RLS, storage and rate-limit tests | Local Supabase stack; 13/13 pgTAP assertions passed. Remote migration remains undeployed. |
+| P3-DEVICE-001 / P3-LIVE-001 | Device and live-service verification | PARTIAL — pre-restart local Edge logs contain no request-level 400 or FCM diagnostic; after the requested restart, the Edge runtime is absent from Docker and its endpoint is unreachable. Firebase project/package configuration matches expected values; local allowlists match and service-account JSON contains expected fields, but OAuth identity and effective IAM permissions are unverified. The checked-in Android debug build defaults to `demo-driveverse` and live Firebase is off; the verification harness is not in source. ADB cannot start on port 5037, and Gradle 9.4.1 download failed on DNS. No authenticated device UID/token, permission, real-token validation, or delivery receipt was verified. No FCM request or cloud mutation occurred. Earlier emulator, pgTAP and staged Android results are historical. |
+
 | Feature ID | Business req. | User story | Technical req. | Test cases | Phase | Acceptance criteria |
 |---|---|---|---|---|---:|---|
 | USR-001 | BR-01 | USR-001 | TECH-USR-001 | TST-001, TST-178 | 4 | Yes — FEATURES.md |

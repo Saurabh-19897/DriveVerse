@@ -14,7 +14,7 @@
 - [API boundary](technical/API_SPECIFICATION.md)
 - [Android](technical/ANDROID_ARCHITECTURE.md)
 - [Firebase](technical/FIREBASE_INTEGRATION.md)
-- [Supabase approved for future phases](technical/SUPABASE_INTEGRATION.md)
+- [Supabase Phase 03 integration](technical/SUPABASE_INTEGRATION.md)
 - [Maps](technical/MAPS_AND_NAVIGATION.md)
 - [Tracking](technical/REALTIME_TRACKING.md)
 - [Push-to-talk](technical/PUSH_TO_TALK.md)
@@ -37,8 +37,10 @@
 - [Coding standards](development/CODING_STANDARDS.md)
 - [Codex workflow](development/CODEX_WORKFLOW.md)
 - [Prerequisites](deployment/PREREQUISITES.md)
-- [Cloud setup future only](deployment/CLOUD_CONFIGURATION.md)
+- [Cloud configuration and deployment gate](deployment/CLOUD_CONFIGURATION.md)
 - [Deployment](deployment/DEPLOYMENT.md)
 - [Contest](deployment/CONTEST_SUBMISSION.md)
 
 See repository [README](../README.md) and [AGENTS.md](../AGENTS.md) for constraints.
+
+Current phase: Phase 03 local integration foundation, **COMPLETE as of 2026-12-11**. The current Deno Edge Function suite passes 30/30 and all four entrypoints type-check. The test-notification API supports server-side FCM validation-only requests and rejects caller-supplied recipient/token fields. The checked-in debug configuration defaults to the `demo-driveverse` Firebase emulator with live Firebase disabled. The local Firebase service-account value is unusable; OAuth and effective IAM permissions remain unverified. No live-token validation or push receipt was verified; no FCM request, remote deployment or cloud mutation occurred. Firebase Spark and Supabase Free were last confirmed read-only on 2026-12-09. This completion records the local integration foundation; live cloud use remains subject to the deployment gate in [prerequisites](deployment/PREREQUISITES.md). See the canonical progress record.

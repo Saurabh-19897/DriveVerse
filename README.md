@@ -1,111 +1,66 @@
 # DriveVerse
 
-DriveVerse is an Android road trip companion for safer journeys, convoy connectivity, vehicle management, and travel planning. Phase 02 is establishing the native Android application shell and design system. Business features and cloud integrations remain phase-gated.
+DriveVerse is a native Android road-trip companion built with Kotlin, Jetpack Compose and Material 3. Its approved architecture is local-first, with Firebase Spark for identity and narrowly scoped shared data, and Supabase Free for trusted server operations and private files.
 
-## Problem statement
+## Current phase
 
-Road trips can require several disconnected tools for route planning, coordinating a convoy, keeping vehicle information, and sharing safety updates. Switching between them can distract drivers and make coordination harder.
+Phase 03 Android/Firebase/Supabase integration foundations are **COMPLETE as of 2026-12-11**. Recorded local evidence includes Deno (30/30), all four Edge Function entrypoint type-checks, pgTAP (13/13), Firebase emulator rules (5/5), Android unit tests (12/12), lint and debug assembly. The local Edge environment has an unusable Firebase service-account value; effective IAM grants, authenticated live access and FCM delivery remain unverified. Firebase Spark/Supabase Free were last confirmed read-only on 2026-12-09; DNS blocked refreshed remote checks. No remote resources were deployed. Phase 04 business flows remain out of scope.
 
-## Proposed solution
+The current Android application ID is `com.driveverse.app` (min API 26, target API 36, compile API 37). Firebase Auth interfaces support email/password and Google credentials, but complete registration/login/profile screens remain Phase 04 work. RTDB allows only a user's own device-token records; all trip and business paths remain locked.
 
-DriveVerse is planned as a single Android application that brings trip planning, convoy coordination, vehicle management, and travel safety features together. Any driver-facing interactions must be designed to minimize distraction.
+## Zero-investment limits
 
-## Project objectives
+- Firebase must stay on Spark; Supabase must stay on Free.
+- No paid API plan, billing account/payment method, Firebase Blaze, Google Cloud billing, paid hosting, Firebase Cloud Functions/Storage, SMS authentication or Google Maps APIs.
+- MapLibre uses OpenFreeMap/OSM. Public map availability has no SLA.
+- HeiGIT/OpenRouteService requests go through a Supabase Edge Function, require a server-held key and configured account limits, and can fail on quota, network, project pause or provider outage.
+- FCM and crash reporting are optional, best effort and disabled unless the local project configuration explicitly opts them in. They are not safety or emergency channels.
+- Supabase Free has bounded quotas and may pause inactive projects. Keep local/manual behavior available.
 
-- Provide a reliable companion for planning and managing road trips.
-- Help trip members coordinate and share relevant journey updates.
-- Keep vehicle and trip information organized.
-- Support safety-conscious, privacy-respecting experiences.
-- Build a maintainable foundation that can grow by feature module.
+## Local setup
 
-## Technology stack
+1. Install JDK 21 (the Gradle daemon toolchain configured by the repository), Android SDK (API 37), Node.js/npm and Firebase CLI. Install Deno for Edge Function tests; Docker and Supabase CLI are needed only for local Supabase database/storage services.
+2. Copy `android/local.properties.example` to `android/local.properties` and set the local SDK path. Do not overwrite an existing local file. The root `.env` is not read by Gradle; copy only the public Firebase IDs/RTDB URL, Supabase URL/ref/publishable key and map style URL to Android properties when needed. Keep Firebase emulator mode enabled for development.
+3. Provide a matching `android/app/google-services.json` only when available. It is ignored by Git. Debug uses the `demo-driveverse` Auth/RTDB emulators by default; release Firebase stays disabled unless `firebase.useLive=true`, `firebase.useEmulators=false`, and the configured project ID matches the registration.
+4. Install rules-test dependencies and run the Firebase emulator suite from `firebase/`:
 
-| Area | Planned technology |
-| --- | --- |
-| Android | Kotlin, Jetpack Compose, Material 3; min API 26; application ID `com.driveverse.app` |
-| Architecture | MVVM and Clean Architecture |
-| Authentication | Firebase Authentication |
-| Cloud database | Firebase Realtime Database on Spark only |
-| Crash reporting | Firebase Crashlytics |
-| Local storage | Room, DataStore, JSON, and app-private files |
-| Maps | MapLibre Native, OpenFreeMap tiles, OpenStreetMap data |
-| Location | Android Location Services with explicit consent and adaptive updates |
-| QR | ZXing |
-| Notifications | Android local notifications; FCM for best-effort push |
-| Voice communication | WebRTC with recorded-message fallback; no guaranteed relay or delivery |
-| Distribution | Direct APK and Firebase App Distribution |
-| Version control | Git and GitHub |
+   ```powershell
+   npm install
+   npm test
+   ```
 
-**Zero investment is mandatory:** Firebase Spark and Supabase Free only; no paid API, payment method, billing account, Firebase Blaze, Google Cloud billing, Firebase Cloud Functions/Storage, Google Maps APIs, SMS authentication, paid hosting, or paid dependency. Supabase Edge Functions and private Storage are owner-approved for later phases but are not configured in Phase 02. No .NET, ASP.NET Core, SignalR, or PostgreSQL.
+5. Run Supabase Edge Function unit tests from `supabase/` with Deno:
 
-## Repository structure
+   ```powershell
+   deno task test
+   ```
 
-```text
-android/              Android application source (Phase 02)
-functions/            Reserved placeholder only; Cloud Functions are prohibited
-firebase/             Firebase configuration and rules (planned)
-assets/branding/      Brand assets (planned)
-assets/designs/       Design assets (planned)
-docs/                 Product, architecture, and delivery documentation
-.github/workflows/    Workflow location reserved for a later phase
-AGENTS.md             Contributor and agent development guidelines
-```
+6. Start Supabase locally only when Docker/compatible runtime is available:
 
-## Planned features
+   ```powershell
+   supabase start
+   supabase functions serve --env-file supabase/functions/.env
+   ```
 
-Everything in this list is **planned and not implemented**:
+   Copy `supabase/.env.example` to `supabase/functions/.env` for local custom function values. Do not reset a local database that may contain data. Supabase supplies its URL and server credentials to the function runtime. Keep privileged values blank until safely provisioned; never commit the real file. The root `.env` is not loaded automatically.
 
-- Local trip notes and vehicle records.
-- Local expenses, documents, and photos.
-- Consent-based trip sharing on Firebase Spark.
-- Map display using MapLibre/OpenFreeMap/OSM.
-- Local reminders, QR flows, authentication, and optional best-effort connectivity.
+7. From `android/`, build and verify with PowerShell commands `.\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` or `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` on macOS/Linux.
 
-Routing, emergency alerts, reliable background tracking, and TURN-backed voice are limited or deferred; see [`docs/FEATURES.md`](docs/FEATURES.md).
+Firebase, Supabase and ORS secret values are not present in the repository. `OPENROUTESERVICE_API_KEY`, `FIREBASE_SERVICE_ACCOUNT_JSON`, `FIREBASE_DEV_UIDS` and ORS daily caps belong in the trusted Supabase Edge Function environment. Supabase provides `SUPABASE_URL` and its server credential automatically. Android may contain only Firebase client configuration, the Supabase publishable key, URL/project reference and public map style URL.
 
-## Development status
+## Implemented Phase 03 scope
 
-Phase 02 Android foundation and design-system implementation is in progress. No Firebase or Supabase resources, business services, or deployment pipeline have been configured.
+- Firebase Auth repository and Credential Manager Google ID-token adapter; optional Supabase authenticated-role claim provisioning remains trusted-server-only.
+- RTDB connection/token data source, root-default-deny rules and emulator tests.
+- FCM service, hashed device-token key, notification channels/parser/router, and notification opt-in preferences. Test sends are limited to allowlisted users and their own tokens.
+- Crashlytics adapter with diagnostic collection off by default and safe exception reporting.
+- MapLibre reusable Compose component, OpenFreeMap style, legal attribution and a debug-only synthetic map screen.
+- Firebase-token-verified Supabase Edge Functions for server role provisioning, private files, routing/geocoding/POIs, and allowlisted test notifications.
+- Private Storage buckets for profile photos, vehicle documents/images, trip memories and voice messages; direct client access is denied by a restrictive policy.
+- Per-user/project rate limits, bounded request/response bodies, short-lived in-memory route-result caching and provider failure mapping.
 
-## Prerequisites
-
-Phase 02 Android development requires a compatible JDK and Android SDK. This environment has Java 22 but no Android Studio or SDK tools detected. Firebase and Supabase setup is not required or authorized for Phase 02; later setup must remain on Spark/Free without billing or SMS.
-
-## Installation
-
-After a successful local build, install the debug APK using Android platform tools. Build and installation remain environment-dependent; see `docs/development/PROGRESS.md` for verified results.
+These are integration foundations, not complete product features or fully verified live services. The recorded Deno suite passes 30/30; Firebase emulator rules passed 5/5, local pgTAP passed 13/13, and Android unit tests passed 12/12. All four Edge entrypoints type-check; Android lint and debug assembly passed. Local Functions served with the explicit env file, and local PostgREST access succeeded. The local service-account value is unusable, so effective IAM, authenticated live Firebase and FCM remain unverified. Remote DNS prevented refreshed hosted checks; no remote migration/function is deployed. See [development progress](docs/development/PROGRESS.md) and [prerequisites](docs/deployment/PREREQUISITES.md) for exact evidence and limits.
 
 ## Documentation
 
-See the [complete documentation index](docs/README.md) for business requirements, the feature catalogue, architecture decisions, technical designs, UI/UX, security/privacy, test specifications, traceability, development workflow and deployment planning. Existing root-level documents are retained for compatibility and point to expanded canonical documents.
-
-## Architecture overview
-
-~~~mermaid
-flowchart LR
- Android[Android: Kotlin / Compose / MVVM] --> Local[Room / DataStore / private files]
- Android --> Auth[Firebase Authentication]
- Android --> RTDB[Firebase Realtime Database: Spark, strict rules]
- Android --> Push[FCM: best effort]
- Android --> Map[MapLibre / OpenFreeMap / OSM]
- Android -. optional, quota-limited .-> Route[OpenRouteService]
- Android -. future authorized phase .-> Supa[Supabase Free]
-~~~
-
-This is the approved target architecture, not deployed functionality. Supabase Edge Functions/private Storage are approved for future authorized phases and remain unconfigured. See the [architecture decisions](docs/architecture/ARCHITECTURE_DECISIONS.md). Firebase Cloud Functions and Firebase Cloud Storage are prohibited.
-
-## Scope and current state
-
-The canonical catalogue contains 177 planned features across 13 modules. Nothing in it is implemented or verified. Features will not be silently removed because of free-tier limits; limited or deferred items need a documented fallback and acceptance criteria. Routing/geocoding, public map availability, emergency delivery, continuous background tracking, cloud backup and TURN-backed voice have material constraints.
-
-Phase 01 established the documentation baseline. Phase 02 implements the Android app shell and design system only; no cloud resources or business integrations are configured in this phase.
-
-## Free-tier and availability limits
-
-- Firebase remains on Spark: Realtime Database currently documents 1 GB stored, 10 GB/month downloaded and 100 simultaneous connections. Limits can interrupt shared features.
-- OpenFreeMap is free but provides no SLA; retain manual/no-map behavior.
-- Supabase Free is approved for future phases; projects may pause after inactivity and have bounded quotas.
-- FCM, SOS and emergency assistance are best effort. WebRTC without TURN cannot guarantee voice connectivity.
-- No billing account, payment method, paid API or paid hosting is permitted.
-
-See [`docs/`](docs/) for the initial requirements, architecture, data, security, roadmap, test planning, deployment, and progress documents. These documents describe intended direction, not implemented behavior.
+The canonical documentation index is [docs/README.md](docs/README.md). Product Feature IDs remain in [docs/business/FEATURES.md](docs/business/FEATURES.md), and implementation state is recorded in [docs/development/PROGRESS.md](docs/development/PROGRESS.md). Root-level legacy documents are preserved and link to their canonical versions.

@@ -1,0 +1,39 @@
+project_id = "driveverse-local"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[studio]
+enabled = false
+
+[auth]
+enabled = true
+
+[auth.third_party.firebase]
+enabled = true
+project_id = "demo-driveverse"
+
+[storage]
+enabled = true
+file_size_limit = "5MiB"
+
+[functions.provision-firebase-role]
+verify_jwt = false
+
+[functions.private-storage]
+verify_jwt = false
+
+[functions.route-provider]
+verify_jwt = false
+
+[functions.test-notification]
+verify_jwt = false

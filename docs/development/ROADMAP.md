@@ -1,6 +1,6 @@
 # Dependency-Aware Development Roadmap
 
-Implementation is authorized one phase at a time by this roadmap and explicit project-owner instructions. Phase 02 is currently authorized. Security, privacy, offline support and tests are gates throughout.
+Implementation is authorized one phase at a time by this roadmap and explicit project-owner instructions. Phase 03 is currently authorized; Phase 04 and later business functionality are not authorized. Security, privacy, offline support and tests are gates throughout.
 
 ## Phase 01 — Documentation and repository foundation
 
@@ -20,14 +20,15 @@ Implementation is authorized one phase at a time by this roadmap and explicit pr
 - **Entry criteria:** Phase 01 approved.
 - **Exit criteria:** Repeatable documented build, accessible foundation UI, tested preference/navigation foundation, and synchronized progress/docs. No cloud services or business feature is marked complete.
 
-## Phase 03 — Firebase and Supabase configuration
+## Phase 03 — Hybrid cloud integration and infrastructure foundation
 
-- **Objectives:** Configure only explicitly approved free services.
+- **Objectives:** Implement local Android adapters and secure Firebase Spark/Supabase Free integration foundations without assuming live projects or paid services.
 - **Dependencies:** 02
-- **Deliverables:** Local emulator config and rules.
-- **Testing:** Rules denial/token/RLS tests.
-- **Entry criteria:** Explicit Phase 03 authorization, Spark/Free only, no billing; Supabase architecture is approved but still must pass security and quota review.
-- **Exit criteria:** No secrets; rules validated.
+- **Deliverables:** Firebase Auth/RTDB/FCM/Crashlytics adapters, deny-by-default RTDB rules and emulator coverage; Supabase Edge Functions with manual Firebase-token verification, private-storage/rate-limit migration and function tests; MapLibre and server-side routing/provider boundaries; synchronized security, setup and test documentation.
+- **Testing:** Android build/unit/lint, Firebase Auth/RTDB emulator rules, Deno function tests, and Supabase pgTAP security tests when a local runtime is available. Record actual results. Live checks require confirmed project IDs, verified free plans, secure credentials and project-owner deployment authorization.
+- **Entry criteria:** Explicit Phase 03 authorization, Spark/Free only, no billing; Supabase architecture approved; free-tier quotas and provider server-side keys reviewed.
+- **Exit criteria:** Local code and tests pass; no secrets are committed; rules and SQL security tests are validated; live deployment remains separately gated by confirmed project prerequisites. Business features remain outside this phase.
+- **Status (2026-12-11): COMPLETE.** The project owner marked the approved local integration foundation complete. Recorded local evidence includes Deno tests, all four Function entrypoint type-checks, Firebase emulator rules, pgTAP, and staged Android build/unit/lint checks. Live Firebase service-account/IAM verification, refreshed hosted plan checks, remote connectivity and intended-device FCM delivery remain unverified; no remote deployment was performed. These remain live-use/deployment gates, not Phase 03 implementation work.
 
 ## Phase 04 — Authentication and user management
 
@@ -35,7 +36,7 @@ Implementation is authorized one phase at a time by this roadmap and explicit pr
 - **Dependencies:** 02–03
 - **Deliverables:** Auth flows and local profile.
 - **Testing:** Auth, denial, isolation tests.
-- **Entry criteria:** Phase 03 authorized.
+- **Entry criteria:** Phase 03 exit criteria met and Phase 04 explicitly authorized by the project owner.
 - **Exit criteria:** Account isolation/deletion verified.
 
 ## Phase 05 — Vehicle management

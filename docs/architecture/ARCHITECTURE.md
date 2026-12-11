@@ -1,6 +1,6 @@
 # System Architecture
 
-**Status:** Approved target architecture; Phase 02 app foundation is in progress. No cloud resource or provider integration has been configured.
+**Status:** Phase 02 Android foundation is present. Phase 03 Android/Firebase/Supabase/provider integration is implemented and locally tested; the Supabase SQL suite and live cloud verification remain pending. No live cloud resource has been linked or deployed.
 
 ## System context
 ~~~mermaid
@@ -12,10 +12,10 @@ flowchart LR
  App --> FCM[FCM best effort]
  App --> Maps[MapLibre / OpenFreeMap / OSM]
  App -. optional .-> ORS[OpenRouteService]
- App -. future, approved .-> Edge[Supabase Edge Functions]
+ App -. Firebase ID token .-> Edge[Supabase Edge Functions: local implementation only]
  Edge --> Store[Supabase private Storage]
 ~~~
-Firebase Spark and Supabase Free are approved for their roadmap phases. Supabase Edge Functions and private Storage are approved trusted-service components, but no resources are configured or deployed in Phase 02. OpenRouteService remains subject to free quota, key/privacy review, and manual fallback. No Firebase Cloud Functions, Firebase Cloud Storage, paid Maps, paid hosting, or billing.
+Firebase Spark and Supabase Free are mandatory. Phase 03 adds local integration code and Firebase/Supabase emulator configuration; live projects, secrets, rules and migrations are not deployed. Android Firebase debug builds use the demo emulators by default. Live release access requires an explicit local opt-in and matching Firebase registration. OpenRouteService uses the current HeiGIT API endpoints through a trusted function, remains quota-bound, and has manual/no-route fallback. No Firebase Cloud Functions, Firebase Cloud Storage, paid Maps, paid hosting, or billing.
 
 ## Dependency architecture
 ~~~mermaid
@@ -32,7 +32,7 @@ flowchart TB
 Dependencies point inward. Keep platform/provider SDK types out of domain.
 
 ## Data, identity, and failure
-Room is authoritative for local-only data; RTDB only for deliberately shared trip state. Avoid dual writes without one authority. Firebase Auth identifies users, but rules independently validate authenticated trip membership, ownership and leader authority on every operation. Approved Supabase functions must verify Firebase token signature, issuer, audience and expiry, then check membership. FCM is no-cost but best effort.
+Room is authoritative for local-only data; RTDB only for deliberately shared trip state. Avoid dual writes without one authority. Firebase Auth identifies users, but rules independently validate authorization on every operation. Current RTDB grants only self-owned device-token operations; all trip paths remain locked. Supabase functions manually verify Firebase token signature, issuer, audience, expiry and UID because the gateway JWT check is disabled for Firebase token compatibility. Current protected operations are self-only or owner-hash scoped; no trip-membership operation is implemented. FCM is no-cost but best effort and token registration requires local notification preferences plus Android permission.
 
 Location requires explicit per-trip consent; show sharing state and timestamp, stop on leave/completion/sign-out/permission loss/revocation, and remove ephemeral location. Never replay location as live after reconnect. Bound listeners/history, coalesce writes and detach listeners. Map service has no SLA; route and voice may fail. Never auto-upgrade.
 
@@ -72,7 +72,7 @@ flowchart TB
  Shared[Opt-in trip and current location] --> RTDB[Firebase RTDB Spark]
  Optional[Approved cloud backup, future phase] -. opt-in and quota constrained .-> Supa[Supabase private bucket]
 ~~~
-Files remain local by default; Firebase Cloud Storage is prohibited. Supabase private Storage is approved for later authorized phases and remains unconfigured.
+Files remain local by default; Firebase Cloud Storage is prohibited. A local Supabase migration defines private buckets and a restrictive no-direct-client policy. The authenticated Edge Function validates owner paths and returns short-lived signed downloads. No live bucket has been created.
 
 ## WebRTC lifecycle
 ~~~mermaid

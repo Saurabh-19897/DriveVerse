@@ -1,4 +1,19 @@
 <resources>
     <string name="app_name">DriveVerse</string>
     <string name="brand_tagline">Every Road. Every Journey. Together.</string>
+    <string name="notification_convoy_invitation">Convoy invitation</string>
+    <string name="notification_leader_announcement">Trip announcement</string>
+    <string name="notification_milestone">Trip milestone</string>
+    <string name="notification_pit_stop">Pit stop reminder</string>
+    <string name="notification_vehicle_separation">Vehicle separation update</string>
+    <string name="notification_emergency">Safety update</string>
+    <string name="notification_group_communication">Group update</string>
+    <string name="notification_vehicle_maintenance">Vehicle maintenance reminder</string>
+    <string name="notification_channel_description">DriveVerse trip and vehicle updates. Delivery depends on Android notification settings and network availability.</string>
+    <string name="notification_generic_body">Open DriveVerse to view your update.</string>
+    <string name="map_loading">Loading map…</string>
+    <string name="map_unavailable">Map is unavailable. Check your connection or try again.</string>
+    <string name="map_retry">Retry map</string>
+    <string name="map_attribution">© openrouteservice.org by HeiGIT · Map data © OpenStreetMap contributors · tiles by OpenFreeMap</string>
+    <string name="map_demo_location">Synthetic demo point at 0°, 0° · no device location used</string>
 </resources>

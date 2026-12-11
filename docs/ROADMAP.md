@@ -14,9 +14,9 @@ Repository structure, initial documentation, and local `main` / `develop` branch
 - Verify current Firebase Spark quotas and OpenFreeMap terms; define low-usage budgets and local-only fallback behavior.
 - Create project/build skeleton only after implementation is authorized; do not provision paid resources.
 
-## Phase 03 — Local-first application foundation
+## Phase 03 — Hybrid cloud integration foundation
 
-When authorized: Kotlin/Compose app shell, Clean Architecture boundaries, Room/DataStore abstractions, permission handling, error states, and offline-first foundations. Cloud availability must not be required for local features.
+Phase 03 is **COMPLETE as of 2026-12-11** for the approved local integration foundation. Recorded Deno, Edge Function type-check, pgTAP, Firebase emulator and staged Android build/unit/lint checks passed. Live service-account/IAM verification, refreshed hosted plan checks, remote connectivity and intended-device FCM delivery remain unverified. Live deployment and Phase 04 business functionality remain gated; see the canonical [development roadmap](development/ROADMAP.md) and [progress tracker](development/PROGRESS.md).
 
 ## Phase 04 — Identity and shared trips (Spark constrained)
 
