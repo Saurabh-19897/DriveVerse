@@ -16,8 +16,9 @@
 
 - Phase 01 covers documentation and repository foundation.
 - Phase 02 covers the Android application foundation and design system.
-- **Phase 03 is currently authorized** by the project owner: Android cloud integration foundations, Firebase configuration and rules, Supabase Edge Functions and migrations, provider adapters, local emulators and automated tests.
-- Phase 03 does not authorize Phase 04 business flows such as complete account/profile management, convoy operations, trip planning or tracking.
+- Phase 03 local integration foundation is complete as of 2026-12-11.
+- **Phase 04 is authorized** by the project owner for requirements USR-001 through USR-012 only: authentication, user profile and account management foundation.
+- Phase 04 does not authorize Phase 05+ business flows such as vehicle management, convoy operations, trip planning or tracking.
 - Local implementation and testing are authorized. Before any live deployment, confirm the exact Firebase and Supabase development project IDs, verify Spark/Free status, inspect existing resources, and pass the relevant security tests. Do not deploy when those checks cannot be evidenced.
 - Do not enable billing or perform destructive cloud changes. Do not push directly to `main`.
 - Do not request repeated approval for routine implementation decisions inside the authorized phase. Obtain project-owner approval for changes to approved business requirements or technology architecture.
@@ -26,4 +27,4 @@
 
 Read the index at [docs/README.md](docs/README.md). Stable Feature IDs and acceptance criteria are in `docs/business/FEATURES.md`; traceability is in `docs/testing/REQUIREMENTS_TRACEABILITY_MATRIX.md`; current feature and phase state is in `docs/development/PROGRESS.md`. Preserve root-level legacy documents and their canonical links.
 
-Do not treat proposed architecture, test specifications, quota checks or demo scenarios as implemented or verified behavior. The hybrid Firebase Spark and Supabase Free architecture is approved. Phase 03 currently keeps future trip/business paths locked and grants no client-wide Realtime Database access.
+Do not treat proposed architecture, test specifications, quota checks or demo scenarios as implemented or verified behavior. The hybrid Firebase Spark and Supabase Free architecture is approved. Phase 03 keeps future trip/business paths locked and grants no client-wide Realtime Database access; Phase 04 must preserve those controls.

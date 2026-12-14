@@ -1,22 +1,37 @@
-# Data Model and Phase 03 Infrastructure Schema
+# Data Model and Phase 03–04 Infrastructure Schema
 
-No live cloud database is configured. Phase 03 adds local Firebase rules and a Supabase migration. Business paths below remain conceptual; do not enable them until membership/leader authorization and emulator tests are implemented.
+Hosted Supabase project `ncxjwirolzxdegvbywxv` is active, but the reviewed Phase 04 migrations are not deployed. Business paths below remain conceptual; do not enable them until membership/leader authorization and emulator tests are implemented.
 
 ## Implemented local infrastructure paths
 
 | Store/path | Shape | Access and validation | Status |
 |---|---|---|---|
 | RTDB `/deviceTokens/{uid}/{deviceKey}` | `{token:string, platform:"android", updatedAt:number}` | Only authenticated `uid` matching path can read/write; exactly three fields; bounded token; Android platform; timestamp no more than one day old and not future. Client also checks current auth UID. | Rules and emulator tests added; live deployment pending. |
-| Supabase `storage.buckets` | Five private buckets: profile photos, vehicle docs/images, trip memories, voice messages | Direct `anon`/`authenticated` access blocked by a restrictive `storage.objects` policy; Edge Function verifies owner-hash path. | Local migration added; no live buckets. |
-| Supabase `public.api_rate_limit_events` | `event_id`, `subject_hash`, `scope`, `requested_at` | RLS enabled; client privileges revoked; service-role-only atomic RPC; subject is SHA-256 hashed; per-subject/scope advisory lock; rolling windows; events older than 24 hours pruned during limiter calls. | Local migration added; 13 pgTAP assertions pending execution. |
+| Supabase `storage.buckets` | Phase 04 configures only `profile-photos`: private, 2 MiB, JPEG/PNG/WebP. Four existing private buckets remain untouched. | Restrictive policy blocks direct anon/authenticated access to profile photos; Edge Function derives an owner-hash path from verified Firebase UID. | Local migration and 25 pgTAP assertions pass; hosted migration pending approval. |
+| Supabase `public.api_rate_limit_events` | `event_id`, `subject_hash`, `scope`, `requested_at` | RLS enabled; no direct client/service_role table grants; service_role-only SECURITY DEFINER RPC; subject is SHA-256 hashed; per-subject/scope advisory lock; rolling windows; events older than 24 hours pruned during limiter calls. | Shared infrastructure migration; local migration and pgTAP pass; not deployed remotely. |
+| Supabase event trigger `ensure_rls` / `public.rls_auto_enable()` | Enabled `ddl_command_end` trigger for public table creation; no business data. | Hosted helper is `SECURITY DEFINER`, owned by `postgres`, `search_path=pg_catalog`; proposed migration revokes direct EXECUTE from PUBLIC/client/service roles while preserving owner-trigger execution. Function logs but swallows activation errors. | Hosted ACL warnings remain until approved migration applies; local pgTAP recreates the hosted definition transactionally and verifies RLS activation and role denials. |
 
 The only Realtime Database data path available in Phase 03 is device-token infrastructure. No profile, vehicle, trip, member, location, milestone, message or emergency path is open. Current location is not collected by this integration.
 
-## Future business model (not implemented)
+## Phase 04 Android Room account schema
+
+Room migration `1 -> 2` adds the following local-only tables. No Supabase profile table or remote migration is required because the approved profile authority is Room.
+
+| Table | Primary key / fields | Ownership and constraints | Retention |
+|---|---|---|---|
+| `user_profiles` | `owner_uid` PK, `display_name`, optional `profile_photo_path`, `created_at_ms`, `updated_at_ms` | Firebase UID is derived from the active session; UID length 1–128; name 1–60; private-storage path at most 512 chars; timestamps monotonic. | Removed during account deletion. |
+| `notification_preferences` | `(owner_uid, category)` PK, `enabled`, `updated_at_ms` | FK to `user_profiles` with cascade; category allowlist matches `NotificationCategory`; default disabled. | Removed with profile. |
+| `privacy_preferences` | `owner_uid` PK, `share_profile_in_trips`, `location_sharing_default`, `updated_at_ms` | FK to profile with cascade; booleans constrained to 0/1 and default false. Location default does not constitute trip consent. | Removed with profile. |
+| `emergency_contacts` | `(owner_uid, contact_id)` PK, bounded name/phone/relationship, position, timestamps | FK to profile with cascade; indexed by `(owner_uid, position)`; max five contacts per owner; phone is normalized to 7–15 digits with optional leading `+`. | Device-local; removed with profile. |
+| `account_deletion_jobs` | `owner_uid` PK, optional photo path, phase, request timestamp | Intentionally no profile FK so a minimal retry record can survive account-row cleanup; allowed phases are `CLEANUP_PENDING`, `AUTH_DELETE_PENDING`, `IDENTITY_DELETED`. | Deleted after local account cleanup completes. |
+
+The app scopes every account repository query/write to `AuthRepository.currentUser().uid`; no UI method accepts an owner UID. Emergency contacts and profile/settings are not synchronized, exported or placed in RTDB. The profile photo path references the existing private Supabase `profile-photos` bucket through the authenticated Edge Function only. Android contains no service-role key. Migration test source is in `android/app/src/androidTest/java/com/driveverse/app/UserAccountMigrationTest.kt`; execution status is tracked in `docs/development/PROGRESS.md`.
+
+## Future business model (not implemented except Phase 04 account records above)
 
 | Entity | Candidate authority | Required fields/types | Owner/access | Validation and retention |
 |---|---|---|---|---|
-| Profile/preferences | Room; Auth UID identity | uid:string, displayName:string, preferences:object | User's own | Bounded strings; delete on account removal |
+| Profile/preferences | Room; Auth UID identity | uid:string, displayName:string, preferences:object | User's own | Implemented for Phase 04; cross-device sync is not provided. |
 | Vehicle | Room | vehicleId:string, ownerUid:string, type:enum, specs:object, odometer:int | Owner only | Range checks; local unless shared |
 | Vehicle document | App-private file | docId, vehicleId, uri, type, expiry:date? | Owner only | Local default; user delete |
 | Trip/itinerary | Room; RTDB if shared | tripId, ownerUid, leaderUid, state:enum, endpoints, waypoints:list | Members; leader transitions | Bounded; client cannot assign leader |

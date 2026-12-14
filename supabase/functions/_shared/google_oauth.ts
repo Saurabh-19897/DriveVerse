@@ -1,4 +1,4 @@
-import { FirebaseServiceAccount } from "./firebase_request.ts";
+import type { FirebaseServiceAccount } from "./firebase_request.ts";
 import { toOwnedArrayBuffer } from "./http.ts";
 
 const GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";

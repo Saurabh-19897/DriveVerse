@@ -4,9 +4,9 @@ DriveVerse is a native Android road-trip companion built with Kotlin, Jetpack Co
 
 ## Current phase
 
-Phase 03 Android/Firebase/Supabase integration foundations are **COMPLETE as of 2026-12-11**. Recorded local evidence includes Deno (30/30), all four Edge Function entrypoint type-checks, pgTAP (13/13), Firebase emulator rules (5/5), Android unit tests (12/12), lint and debug assembly. The local Edge environment has an unusable Firebase service-account value; effective IAM grants, authenticated live access and FCM delivery remain unverified. Firebase Spark/Supabase Free were last confirmed read-only on 2026-12-09; DNS blocked refreshed remote checks. No remote resources were deployed. Phase 04 business flows remain out of scope.
+Phase 03 integration foundations are **COMPLETE as of 2026-12-11**. Phase 04 authentication and user management is **COMPLETE as of 2026-12-14** for USR-001–USR-012. Evidence includes hosted authenticated flows, UID-scoped profile data, private photo lifecycle, local recovery tests, and owner-reported manual live RTDB FCM registration cleanup and key rotation. The dedicated FCM instrumentation harness was not executed; see the test strategy for the distinction. Firebase remains Spark and Supabase Free. Phase 05 Vehicle Management is NOT STARTED and is not authorized for implementation.
 
-The current Android application ID is `com.driveverse.app` (min API 26, target API 36, compile API 37). Firebase Auth interfaces support email/password and Google credentials, but complete registration/login/profile screens remain Phase 04 work. RTDB allows only a user's own device-token records; all trip and business paths remain locked.
+The current Android application ID is `com.driveverse.app` (min API 26, target API 36, compile API 37). Phase 04 provides Firebase email/Google authentication and a Profile destination backed by UID-scoped Room profile, notification, privacy and emergency-contact records. Profile photos reuse the existing owner-checked private-storage function. RTDB allows only a user's own device-token records; all trip and business paths remain locked. Phase 04 implementation, deployment and test evidence is tracked in [development progress](docs/development/PROGRESS.md) and [cloud configuration](docs/deployment/CLOUD_CONFIGURATION.md).
 
 ## Zero-investment limits
 

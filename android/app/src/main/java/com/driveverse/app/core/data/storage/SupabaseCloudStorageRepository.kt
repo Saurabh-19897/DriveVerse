@@ -100,7 +100,12 @@ class SupabaseCloudStorageRepository @Inject constructor(
                 contentType = "application/json",
                 queryParameters = mapOf("kind" to asset.kind.wireName, "path" to asset.objectPath),
             )
-            if (response.isSuccessful) CloudResult.Success(Unit) else CloudResult.Failure(mapHttpStatus(response.status))
+            // The handler validates ownership before storage access; a missing owned object is idempotent success.
+            if (response.isSuccessful || response.status == 404) {
+                CloudResult.Success(Unit)
+            } else {
+                CloudResult.Failure(mapHttpStatus(response.status))
+            }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {

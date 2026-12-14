@@ -8,6 +8,8 @@
 - MVVM presentation with Clean Architecture dependency direction: presentation → domain → data implementations; domain remains platform-independent.
 - Application ID `com.driveverse.app`; minimum API 26; Kotlin, Compose, Material 3, MVVM/Clean Architecture, Hilt, Gradle Kotlin DSL, version catalog, Room, and DataStore. Compile/target SDK and exact stable tool versions are recorded by the Android build configuration.
 - Firebase/Supabase/map/notification SDK details stay inside integration and data layers. The hybrid Firebase Spark/Supabase Free architecture is mandatory; current cloud source/configuration is local only.
+- Phase 04 adds Firebase email/password and Google credential flows through `AuthRepository`/`FirebaseAuthRepository`; `AccountViewModel` owns UI state. UID-scoped Room profile/preferences/contact data uses `UserAccountRepository`; local edits remain available without network.
+- Account deletion is orchestrated by `AccountDeletionCoordinator`: reauthentication happens at the presentation boundary, the coordinator removes the known private photo and device-token record before Firebase identity deletion, then deletes UID-owned Room rows transactionally. A persisted retry phase supports recovery without accepting a caller-supplied UID.
 - Keep local-first data and zero-investment constraints. Do not add billing, paid dependencies, Cloud Functions, Cloud Storage, SMS, or Google Maps APIs.
 
 ## Proposed source boundaries
@@ -41,7 +43,7 @@ This is a proposed package map, not a declaration that these packages or feature
 - Compose screens render immutable UI state and emit user actions. ViewModels expose lifecycle-aware `StateFlow`; coroutine work follows lifecycle cancellation.
 - Represent loading, content, empty, offline, permission-denied, stale, and recoverable-error states explicitly. Use typed operation results rather than swallowed exceptions.
 - Hilt is implemented. Phase 03 bindings provide Firebase Auth/RTDB, ConnectivityMonitor, notification router/preferences, Edge Function route/place/storage adapters and map configuration.
-- Room is available for local structured records but has no Phase 04 business entities. DataStore persists foundation preferences; notification category opt-ins use app-private preferences and default off.
+- Room migration `1 -> 2` stores Phase 04 UID-scoped profile, notification category, privacy, emergency-contact and account-deletion records. DataStore retains app-level theme/onboarding preferences.
 - Logging must exclude credentials, tokens, precise location, contacts, documents, and runtime user data.
 - Permission and connectivity abstractions do not themselves request location or start network services. Location requires explicit trip-scoped consent and must stop on exit, completion, or revocation.
 - Realtime Database access must wait for strict authenticated, trip-member-specific rules and leader-only permissions to be validated. Client UI state is never authorization.
@@ -64,4 +66,4 @@ Phase 02 established the debug/release variants, `BuildConfig`, manifest/resourc
 
 ## Phase 03 integration boundaries and prerequisites
 
-Phase 03 authorizes Android infrastructure adapters, Firebase configuration/rules, Supabase Edge Functions/migrations, MapLibre and OpenRouteService integration, local emulators and automated tests. Debug Firebase defaults to `demo-driveverse` emulators; release Firebase remains disabled until explicit local opt-in and a matching registration. Complete user/profile flows, trip planning, convoy management, tracking and other business features remain Phase 04 or later. See `development/PROGRESS.md`, `development/ROADMAP.md`, and `deployment/PREREQUISITES.md`.
+Phase 04 is authorized only for USR-001–USR-012. Phase 05+ business features remain out of scope. Debug Firebase defaults to `demo-driveverse` emulators; release Firebase remains disabled until explicit local opt-in and a matching registration. No remote deployment is authorized. See `development/PROGRESS.md`, `development/ROADMAP.md`, and `deployment/PREREQUISITES.md`.

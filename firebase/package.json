@@ -4,7 +4,8 @@
   "version": "1.0.0",
   "description": "Emulator tests for DriveVerse Realtime Database rules",
   "scripts": {
-    "test": "firebase --config ../firebase.json emulators:exec --project demo-driveverse --only auth,database \"npm run test:rules:unit\"",
+    "test": "firebase --config ../firebase.json emulators:exec --project demo-driveverse --only auth,database \"npm run test:emulator:unit\"",
+    "test:emulator:unit": "node --test tests/*.test.cjs",
     "test:rules:unit": "node --test tests/database.rules.test.cjs"
   },
   "devDependencies": {

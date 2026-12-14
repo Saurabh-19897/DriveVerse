@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import com.driveverse.app.R
 import com.driveverse.app.BuildConfig
 import com.driveverse.app.core.data.notifications.DeviceTokenRepository
+import com.driveverse.app.core.domain.auth.AuthRepository
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,6 +25,8 @@ class DriveVerseMessagingService : FirebaseMessagingService() {
     @Inject lateinit var deviceTokenRepository: DeviceTokenRepository
     @Inject lateinit var notificationDeduplicator: NotificationDeduplicator
     @Inject lateinit var notificationRouter: NotificationRouter
+    @Inject lateinit var notificationPreferences: NotificationPreferences
+    @Inject lateinit var authRepository: AuthRepository
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -34,7 +37,15 @@ class DriveVerseMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val payload = NotificationPayloadParser.parse(message.data) ?: return
-        if (!notificationDeduplicator.markIfNew(payload.eventId)) return
+        serviceScope.launch {
+            val uid = authRepository.currentUser()?.uid ?: return@launch
+            if (!notificationPreferences.isEnabled(uid, payload.category)) return@launch
+            if (!notificationDeduplicator.markIfNew(payload.eventId)) return@launch
+            showNotification(payload)
+        }
+    }
+
+    private fun showNotification(payload: SafePushPayload) {
         val notificationManager = NotificationManagerCompat.from(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

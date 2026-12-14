@@ -1,28 +1,4 @@
--- DriveVerse-owned private buckets. No client-facing storage.objects policies are created.
--- Upload, read, signed-URL, and delete requests must pass through the authenticated Edge Function.
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values
-  ('profile-photos', 'profile-photos', false, 2097152, array['image/jpeg', 'image/png', 'image/webp']),
-  ('vehicle-documents', 'vehicle-documents', false, 5242880, array['application/pdf', 'image/jpeg', 'image/png', 'image/webp']),
-  ('vehicle-images', 'vehicle-images', false, 3145728, array['image/jpeg', 'image/png', 'image/webp']),
-  ('trip-memories', 'trip-memories', false, 3145728, array['image/jpeg', 'image/png', 'image/webp']),
-  ('voice-messages', 'voice-messages', false, 2097152, array['audio/aac', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/wav'])
-on conflict (id) do update set
-  name = excluded.name,
-  public = excluded.public,
-  file_size_limit = excluded.file_size_limit,
-  allowed_mime_types = excluded.allowed_mime_types;
-
--- A restrictive policy keeps these buckets inaccessible to direct client SDK calls,
--- even if a later permissive storage policy is added for another bucket.
-drop policy if exists driveverse_private_buckets_require_edge_functions on storage.objects;
-create policy driveverse_private_buckets_require_edge_functions
-  on storage.objects as restrictive
-  for all
-  to anon, authenticated
-  using (bucket_id not in ('profile-photos', 'vehicle-documents', 'vehicle-images', 'trip-memories', 'voice-messages'))
-  with check (bucket_id not in ('profile-photos', 'vehicle-documents', 'vehicle-images', 'trip-memories', 'voice-messages'));
-
+-- Shared service-side rate-limit ledger. No trip or user profile data is stored.
 create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists public.api_rate_limit_events (

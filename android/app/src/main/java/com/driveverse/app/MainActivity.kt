@@ -18,6 +18,7 @@ import com.driveverse.app.core.integration.notifications.NotificationDestination
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
+    private val accountViewModel: AccountViewModel by viewModels()
     private var notificationRoute by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
             DriveVerseTheme(themeMode = themeMode) {
                 DriveVerseApp(
                     viewModel = viewModel,
+                    accountViewModel = accountViewModel,
                     initialNotificationRoute = notificationRoute,
                     onNotificationRouteConsumed = { notificationRoute = null },
                 )

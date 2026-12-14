@@ -43,8 +43,8 @@ object NotificationPayloadParser {
 }
 
 interface NotificationPreferences {
-    fun isEnabled(category: NotificationCategory): Boolean
-    fun setEnabled(category: NotificationCategory, enabled: Boolean)
+    suspend fun isEnabled(ownerUid: String, category: NotificationCategory): Boolean
+    suspend fun anyEnabled(ownerUid: String): Boolean
 }
 
 interface NotificationRouter {

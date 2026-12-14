@@ -15,6 +15,7 @@
 - [Android](technical/ANDROID_ARCHITECTURE.md)
 - [Firebase](technical/FIREBASE_INTEGRATION.md)
 - [Supabase Phase 03 integration](technical/SUPABASE_INTEGRATION.md)
+- [Phase 04 authentication and user profile](technical/USER_AUTHENTICATION_AND_PROFILE.md)
 - [Maps](technical/MAPS_AND_NAVIGATION.md)
 - [Tracking](technical/REALTIME_TRACKING.md)
 - [Push-to-talk](technical/PUSH_TO_TALK.md)
@@ -30,6 +31,7 @@
 - [Retention](security/DATA_RETENTION.md)
 - [Test strategy](testing/TEST_STRATEGY.md)
 - [Test cases](testing/TEST_CASES.md)
+- [Phase 04 authentication test cases](testing/PHASE_04_TEST_CASES.md)
 - [Traceability](testing/REQUIREMENTS_TRACEABILITY_MATRIX.md)
 - [Demo](testing/DEMO_SCENARIOS.md)
 - [Roadmap](development/ROADMAP.md)
@@ -43,4 +45,4 @@
 
 See repository [README](../README.md) and [AGENTS.md](../AGENTS.md) for constraints.
 
-Current phase: Phase 03 local integration foundation, **COMPLETE as of 2026-12-11**. The current Deno Edge Function suite passes 30/30 and all four entrypoints type-check. The test-notification API supports server-side FCM validation-only requests and rejects caller-supplied recipient/token fields. The checked-in debug configuration defaults to the `demo-driveverse` Firebase emulator with live Firebase disabled. The local Firebase service-account value is unusable; OAuth and effective IAM permissions remain unverified. No live-token validation or push receipt was verified; no FCM request, remote deployment or cloud mutation occurred. Firebase Spark and Supabase Free were last confirmed read-only on 2026-12-09. This completion records the local integration foundation; live cloud use remains subject to the deployment gate in [prerequisites](deployment/PREREQUISITES.md). See the canonical progress record.
+Current phase: Phase 04 authentication and user management is **COMPLETE as of 2026-12-14** for USR-001–USR-012. Phase 03 local integration foundation is **COMPLETE**. Phase 05 Vehicle Management remains **NOT STARTED and unauthorized**. See the [Phase 04 design](technical/USER_AUTHENTICATION_AND_PROFILE.md), [roadmap](development/ROADMAP.md), and canonical [progress record](development/PROGRESS.md).

@@ -13,6 +13,12 @@ val localConfiguration = Properties().apply {
 }
 
 fun localValue(name: String, fallback: String = ""): String {
+    val buildOverride = providers.gradleProperty(name)
+        .orNull
+        ?.trim()
+        ?.takeIf(String::isNotEmpty)
+    if (buildOverride != null) return buildOverride
+
     val environmentName = name
         .replace(Regex("([a-z0-9])([A-Z])"), "$1_$2")
         .replace('.', '_')

@@ -39,14 +39,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navOptions
 import com.driveverse.app.AppViewModel
+import com.driveverse.app.AccountViewModel
 import com.driveverse.app.ui.components.BottomDestination
 import com.driveverse.app.ui.components.DriveVerseScaffold
 import com.driveverse.app.ui.components.DriveVerseTopAppBar
 import com.driveverse.app.ui.screens.ConvoyScreen
+import com.driveverse.app.ui.screens.AccountScreen
 import com.driveverse.app.ui.screens.FeaturePlaceholderScreen
 import com.driveverse.app.ui.screens.HomeDashboardScreen
 import com.driveverse.app.ui.screens.OnboardingScreen
-import com.driveverse.app.ui.screens.ProfileScreen
 import com.driveverse.app.ui.screens.SplashScreen
 import com.driveverse.app.ui.screens.TripsScreen
 import com.driveverse.app.ui.screens.VehiclesScreen
@@ -82,6 +83,7 @@ private val mainDestinations = listOf(
 @Composable
 fun DriveVerseApp(
     viewModel: AppViewModel,
+    accountViewModel: AccountViewModel,
     modifier: Modifier = Modifier,
     initialNotificationRoute: String? = null,
     onNotificationRouteConsumed: () -> Unit = {},
@@ -163,7 +165,12 @@ fun DriveVerseApp(
             composable(DriveVerseDestination.Trips.route) { TripsScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }
             composable(DriveVerseDestination.Convoy.route) { ConvoyScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }
             composable(DriveVerseDestination.Profile.route) {
-                ProfileScreen(themeMode = viewModel.themeMode.collectAsState().value, onThemeChange = viewModel::setThemeMode, onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) })
+                AccountScreen(
+                    viewModel = accountViewModel,
+                    themeMode = viewModel.themeMode.collectAsState().value,
+                    onThemeChange = viewModel::setThemeMode,
+                    onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) },
+                )
             }
             composable(
                 route = DriveVerseDestination.Module.route,

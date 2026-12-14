@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Base64
 import com.driveverse.app.BuildConfig
 import com.driveverse.app.core.integration.notifications.notificationsEnabled
-import com.driveverse.app.core.integration.notifications.NotificationCategory
 import com.driveverse.app.core.integration.notifications.NotificationPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.google.firebase.auth.FirebaseAuth
@@ -21,10 +20,17 @@ enum class DeviceTokenRegistrationResult {
     CLOUD_UNAVAILABLE,
 }
 
+enum class DeviceTokenCleanupResult {
+    REMOVED,
+    NOT_APPLICABLE,
+    NO_AUTHENTICATED_USER,
+    FAILED,
+}
+
 interface DeviceTokenRepository {
     suspend fun refreshCurrentDeviceToken(): DeviceTokenRegistrationResult
     suspend fun registerRefreshedToken(token: String): DeviceTokenRegistrationResult
-    suspend fun unregisterCurrentDeviceToken()
+    suspend fun unregisterCurrentDeviceToken(): DeviceTokenCleanupResult
 }
 
 @Singleton
@@ -45,10 +51,10 @@ class FirebaseDeviceTokenRepository @Inject constructor(
 
     override suspend fun registerRefreshedToken(token: String): DeviceTokenRegistrationResult {
         if (BuildConfig.FIREBASE_USE_EMULATORS) return DeviceTokenRegistrationResult.CLOUD_UNAVAILABLE
-        if (!notificationsEnabled(context) || !NotificationCategory.entries.any(notificationPreferences::isEnabled)) {
+        val uid = auth?.currentUser?.uid ?: return DeviceTokenRegistrationResult.NO_AUTHENTICATED_USER
+        if (!notificationsEnabled(context) || !notificationPreferences.anyEnabled(uid)) {
             return DeviceTokenRegistrationResult.CLOUD_UNAVAILABLE
         }
-        val uid = auth?.currentUser?.uid ?: return DeviceTokenRegistrationResult.NO_AUTHENTICATED_USER
         if (token.isBlank()) return DeviceTokenRegistrationResult.CLOUD_UNAVAILABLE
         return try {
             val key = MessageDigest.getInstance("SHA-256").digest(token.toByteArray())
@@ -60,14 +66,34 @@ class FirebaseDeviceTokenRepository @Inject constructor(
         }
     }
 
-    override suspend fun unregisterCurrentDeviceToken() {
-        if (BuildConfig.FIREBASE_USE_EMULATORS) return
-        val uid = auth?.currentUser?.uid ?: return
-        runCatching {
+    override suspend fun unregisterCurrentDeviceToken(): DeviceTokenCleanupResult {
+        if (BuildConfig.FIREBASE_USE_EMULATORS) return DeviceTokenCleanupResult.NOT_APPLICABLE
+        val uid = auth?.currentUser?.uid ?: return DeviceTokenCleanupResult.NO_AUTHENTICATED_USER
+        var registrationRemoved = false
+        var tokenInvalidated = false
+        try {
             val token = FirebaseMessaging.getInstance().token.await()
-            val key = MessageDigest.getInstance("SHA-256").digest(token.toByteArray())
-            val deviceKey = Base64.encodeToString(key, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
-            database.removeOwnDeviceToken(uid, deviceKey)
+            if (token.isBlank()) {
+                registrationRemoved = true
+            } else {
+                val key = MessageDigest.getInstance("SHA-256").digest(token.toByteArray())
+                val deviceKey = Base64.encodeToString(key, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+                database.removeOwnDeviceToken(uid, deviceKey)
+                registrationRemoved = true
+            }
+        } catch (_: Exception) {
+            registrationRemoved = false
+        }
+        try {
+            FirebaseMessaging.getInstance().deleteToken().await()
+            tokenInvalidated = true
+        } catch (_: Exception) {
+            tokenInvalidated = false
+        }
+        return if (registrationRemoved && tokenInvalidated) {
+            DeviceTokenCleanupResult.REMOVED
+        } else {
+            DeviceTokenCleanupResult.FAILED
         }
     }
 }

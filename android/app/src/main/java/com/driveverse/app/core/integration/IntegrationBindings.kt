@@ -2,6 +2,11 @@ package com.driveverse.app.core.integration
 
 import com.driveverse.app.core.data.auth.FirebaseAuthRepository
 import com.driveverse.app.core.data.auth.SupabaseRoleClaimProvisioner
+import com.driveverse.app.core.data.auth.AndroidGoogleCredentialProvider
+import com.driveverse.app.core.data.auth.GoogleCredentialProvider
+import com.driveverse.app.core.data.account.RoomUserAccountRepository
+import com.driveverse.app.core.data.account.AccountDeletionConfirmationJournal
+import com.driveverse.app.core.data.account.SharedPreferencesAccountDeletionConfirmationJournal
 import com.driveverse.app.core.data.notifications.FirebaseDeviceTokenRepository
 import com.driveverse.app.core.data.routing.DefaultMapConfigurationProvider
 import com.driveverse.app.core.data.routing.EdgeFunctionPlaceRepository
@@ -10,6 +15,7 @@ import com.driveverse.app.core.data.storage.SupabaseCloudStorageRepository
 import com.driveverse.app.core.domain.auth.AuthRepository
 import com.driveverse.app.core.domain.auth.GoogleIdTokenSource
 import com.driveverse.app.core.domain.auth.SupabaseIdentityClaimProvisioner
+import com.driveverse.app.core.domain.account.UserAccountRepository
 import com.driveverse.app.core.domain.routing.MapConfigurationProvider
 import com.driveverse.app.core.domain.routing.PlaceRepository
 import com.driveverse.app.core.domain.routing.RouteRepository
@@ -32,7 +38,12 @@ import dagger.hilt.components.SingletonComponent
 abstract class IntegrationBindings {
     @Binds abstract fun bindAuthRepository(implementation: FirebaseAuthRepository): AuthRepository
     @Binds abstract fun bindGoogleIdTokenSource(implementation: com.driveverse.app.core.data.auth.CredentialManagerGoogleIdTokenSource): GoogleIdTokenSource
+    @Binds abstract fun bindGoogleCredentialProvider(implementation: AndroidGoogleCredentialProvider): GoogleCredentialProvider
     @Binds abstract fun bindRoleClaimProvisioner(implementation: SupabaseRoleClaimProvisioner): SupabaseIdentityClaimProvisioner
+    @Binds abstract fun bindUserAccountRepository(implementation: RoomUserAccountRepository): UserAccountRepository
+    @Binds abstract fun bindAccountDeletionConfirmationJournal(
+        implementation: SharedPreferencesAccountDeletionConfirmationJournal,
+    ): AccountDeletionConfirmationJournal
     @Binds abstract fun bindDeviceTokenRepository(implementation: FirebaseDeviceTokenRepository): com.driveverse.app.core.data.notifications.DeviceTokenRepository
     @Binds abstract fun bindRealtimeDatabaseDataSource(implementation: FirebaseRealtimeDatabaseDataSource): RealtimeDatabaseDataSource
     @Binds abstract fun bindConnectivityMonitor(implementation: AndroidConnectivityMonitor): ConnectivityMonitor

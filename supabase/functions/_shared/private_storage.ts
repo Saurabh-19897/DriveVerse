@@ -10,37 +10,6 @@ export const STORAGE_KINDS: Record<string, StorageKindConfig> = {
         maxBytes: 2 * 1024 * 1024,
         extensionsByMimeType: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" },
     },
-    vehicle_document: {
-        bucket: "vehicle-documents",
-        maxBytes: 5 * 1024 * 1024,
-        extensionsByMimeType: {
-            "application/pdf": "pdf",
-            "image/jpeg": "jpg",
-            "image/png": "png",
-            "image/webp": "webp",
-        },
-    },
-    vehicle_image: {
-        bucket: "vehicle-images",
-        maxBytes: 3 * 1024 * 1024,
-        extensionsByMimeType: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" },
-    },
-    trip_memory: {
-        bucket: "trip-memories",
-        maxBytes: 3 * 1024 * 1024,
-        extensionsByMimeType: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" },
-    },
-    voice_message: {
-        bucket: "voice-messages",
-        maxBytes: 2 * 1024 * 1024,
-        extensionsByMimeType: {
-            "audio/aac": "aac",
-            "audio/mp4": "m4a",
-            "audio/mpeg": "mp3",
-            "audio/ogg": "ogg",
-            "audio/wav": "wav",
-        },
-    },
 };
 
 export async function uidStoragePrefix(kind: string, uid: string): Promise<string> {

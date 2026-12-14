@@ -32,42 +32,45 @@ Deno.test("development notification authorization is allowlisted and self-only",
     }
 });
 
-Deno.test("rejects malformed, empty and oversized files", () => {
-    if (
-        validateUpload("vehicle_document", "application/pdf", new TextEncoder().encode("not a pdf")) !== null
-    ) {
-        throw new Error("invalid PDF bytes were accepted");
+Deno.test("accepts only the Phase 04 profile-photo storage kind", () => {
+    if (Object.keys(STORAGE_KINDS).join() !== "profile_photo") {
+        throw new Error("private storage exposes kinds outside Phase 04");
     }
-    if (validateUpload("vehicle_image", "image/png", new Uint8Array()) !== null) {
+    if (
+        validateUpload("vehicle_document", "application/pdf", new TextEncoder().encode("%PDF-1.7")) !== null
+    ) {
+        throw new Error("unsupported future storage kind was accepted");
+    }
+    if (validateUpload("profile_photo", "image/png", new Uint8Array()) !== null) {
         throw new Error("empty upload was accepted");
     }
     if (
         validateUpload(
-            "voice_message",
-            "audio/ogg",
-            new Uint8Array(STORAGE_KINDS.voice_message.maxBytes + 1),
+            "profile_photo",
+            "image/jpeg",
+            new Uint8Array(STORAGE_KINDS.profile_photo.maxBytes + 1),
         ) !== null
     ) {
-        throw new Error("oversized voice message was accepted");
+        throw new Error("oversized profile photo was accepted");
     }
 });
 
-Deno.test("scopes object paths to a hashed owner and file category", async () => {
-    const alicePrefix = await uidStoragePrefix("vehicle_document", "alice");
-    const bobPrefix = await uidStoragePrefix("vehicle_document", "bob");
+Deno.test("scopes profile-photo paths to a hashed owner", async () => {
+    const alicePrefix = await uidStoragePrefix("profile_photo", "alice");
+    const bobPrefix = await uidStoragePrefix("profile_photo", "bob");
     const path = `${alicePrefix}${"1".repeat(8)}-${"1".repeat(4)}-${"1".repeat(4)}-${"1".repeat(4)}-${
         "1".repeat(12)
-    }.pdf`;
+    }.jpg`;
     if (alicePrefix.includes("alice") || alicePrefix === bobPrefix) {
         throw new Error("storage owner path is not isolated");
     }
-    if (!isOwnedStoragePath("vehicle_document", path, alicePrefix)) {
+    if (!isOwnedStoragePath("profile_photo", path, alicePrefix)) {
         throw new Error("valid owner path was rejected");
     }
-    if (isOwnedStoragePath("vehicle_image", path, await uidStoragePrefix("vehicle_image", "alice"))) {
-        throw new Error("cross-category file access was accepted");
+    if (isOwnedStoragePath("vehicle_document", path, alicePrefix)) {
+        throw new Error("unsupported future storage kind was accepted");
     }
-    if (isOwnedStoragePath("vehicle_document", path.replace(alicePrefix, bobPrefix), alicePrefix)) {
+    if (isOwnedStoragePath("profile_photo", path.replace(alicePrefix, bobPrefix), alicePrefix)) {
         throw new Error("cross-owner file access was accepted");
     }
 });

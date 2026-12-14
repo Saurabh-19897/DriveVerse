@@ -1,6 +1,6 @@
 # Dependency-Aware Development Roadmap
 
-Implementation is authorized one phase at a time by this roadmap and explicit project-owner instructions. Phase 03 is currently authorized; Phase 04 and later business functionality are not authorized. Security, privacy, offline support and tests are gates throughout.
+Implementation is authorized one phase at a time by this roadmap and explicit project-owner instructions. Phase 03 local integration is complete. Phase 04 is authorized for USR-001 through USR-012 only; Phase 05 and later business functionality remain unauthorized. Security, privacy, offline support and tests are gates throughout.
 
 ## Phase 01 — Documentation and repository foundation
 
@@ -34,10 +34,12 @@ Implementation is authorized one phase at a time by this roadmap and explicit pr
 
 - **Objectives:** Identity, profiles, consent and account lifecycle.
 - **Dependencies:** 02–03
-- **Deliverables:** Auth flows and local profile.
-- **Testing:** Auth, denial, isolation tests.
-- **Entry criteria:** Phase 03 exit criteria met and Phase 04 explicitly authorized by the project owner.
-- **Exit criteria:** Account isolation/deletion verified.
+- **Deliverables:** Firebase email/password and Google sign-in, verification and reset flows; UID-scoped Room profile/preferences/contacts; profile photo through the existing private-storage function; notification token lifecycle; safe logout and recoverable account deletion; synchronized docs and tests.
+- **Testing:** Auth and RTDB emulator tests, Room migration/ownership tests, form and ViewModel tests, Edge Function security reuse, and Android builds/UI checks where local tooling and a device are available.
+- **Entry criteria:** Phase 03 exit criteria met and Phase 04 explicitly authorized by the project owner. **MET 2026-12-11** for USR-001 through USR-012 only.
+- **Status (2026-12-12): IN PROGRESS.** The project owner authorized the narrowly scoped hosted Phase 04 deployment. Four reviewed migrations and only `private-storage` plus `provision-firebase-role` are deployed to Supabase `ncxjwirolzxdegvbywxv`; required Firebase secrets were uploaded securely. Firebase project configuration and providers were not changed. Hosted valid-token flows and most Android feature flows remain unverified. The connected Compose navigation and Room migration instrumentation tests passed 2/2, but the test runner left the physical device without the app installed; device actions are paused pending owner direction. Phase 05 remains unauthorized.
+- **Current status (2026-12-14): COMPLETE.** All mandatory USR-001–USR-012 acceptance criteria are evidenced. The owner manually verified in live Firebase RTDB that Account A's original registration existed before sign-out, was absent after sign-out, and remained absent after successful sign-in created a registration with a different key. This owner-reported manual check closes USR-009/USR-012. The separately built exact-key instrumentation harness was not executed and is not counted as passed. Google failure handling passed 3/3 unit and 3/3 instrumentation tests with a simulated provider configuration error; account-deletion recovery passed 10/10. No cloud resource, plan or security configuration changed during this acceptance closure.
+- **Exit criteria:** MET 2026-12-14. Auth/session recovery works; profiles/preferences/contacts are isolated by Firebase UID; deletion and token cleanup have verified failure recovery; local security/build checks and acceptance results are recorded.
 
 ## Phase 05 — Vehicle management
 
@@ -47,6 +49,7 @@ Implementation is authorized one phase at a time by this roadmap and explicit pr
 - **Testing:** CRUD, validation, offline.
 - **Entry criteria:** Local storage baseline.
 - **Exit criteria:** Ownership and offline behavior verified.
+- **Readiness (2026-12-14):** The Phase 02–04 dependencies are complete and the existing Room foundation supplies the local storage baseline, so roadmap prerequisites are **met**. The roadmap testing focus is CRUD, validation and offline behavior; exit requires ownership and offline behavior verified. Phase 05 implementation remains **NOT STARTED and unauthorized** by the current instruction; VEH-001–VEH-014 remain roadmap scope only.
 
 ## Phase 06 — Trip planning and maps
 
