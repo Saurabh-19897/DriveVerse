@@ -16,7 +16,7 @@ Unauthenticated visitor, authenticated user, vehicle owner, trip member, trip le
 
 ## BR-02 — Vehicle Management
 
-**Objective:** Support vehicle management. **Scope:** 14 features (VEH-001, VEH-002, VEH-003, VEH-004, VEH-005, VEH-006, VEH-007, VEH-008, VEH-009, VEH-010, VEH-011, VEH-012, VEH-013, VEH-014). **Actors:** authenticated user; as applicable vehicle owner, trip member and leader. **Rules:** honor consent, ownership, leader authority, validation, offline behavior and free-tier limits. **Acceptance:** each feature has criteria in [FEATURES.md](FEATURES.md), a story in [USER_STORIES.md](USER_STORIES.md) and a NOT RUN test in [TEST_CASES.md](../testing/TEST_CASES.md).
+**Objective:** Let an authenticated owner maintain useful vehicle profiles and, in later separately authorized milestones, their records/reminders locally. **Scope:** 14 stable requirements; only VEH-001–VEH-004 are authorized for M1. **Actors:** authenticated vehicle owner. Phase 05 vehicle data is Room-local; no cross-device sync or vehicle cloud path. **Rules:** enforce UID ownership, approved validation, offline behavior and privacy; no vehicle count limit or nickname uniqueness. **Acceptance:** requirement criteria are in [FEATURES.md](FEATURES.md), user scenarios in [USER_STORIES.md](USER_STORIES.md), detailed planned tests in [TEST_CASES.md](../testing/TEST_CASES.md), and schema/security decisions in [Phase 05 M0 design](../technical/PHASE_05_VEHICLE_MANAGEMENT.md). M1 VEH-001–VEH-004 passed on 2026-12-15; VEH-005–VEH-014 remain unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md).
 
 ## BR-03 — Trip Planning
 

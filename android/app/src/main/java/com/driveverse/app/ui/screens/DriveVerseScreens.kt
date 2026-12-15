@@ -1,6 +1,7 @@
 package com.driveverse.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.driveverse.app.R
+import com.driveverse.app.VehicleUiState
 import com.driveverse.app.core.common.DriveVerseFormatters
 import com.driveverse.app.core.datastore.AppThemeMode
 import com.driveverse.app.ui.components.AchievementCard
@@ -155,7 +157,14 @@ fun OnboardingScreen(onComplete: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun HomeDashboardScreen(onOpenModule: (String) -> Unit, modifier: Modifier = Modifier) {
+fun HomeDashboardScreen(
+    onOpenModule: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    vehicleState: VehicleUiState = VehicleUiState(loading = false),
+    onOpenVehicles: () -> Unit = {},
+    onOpenVehicle: (String) -> Unit = {},
+    onOpenProfile: () -> Unit = {},
+) {
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
@@ -180,8 +189,24 @@ fun HomeDashboardScreen(onOpenModule: (String) -> Unit, modifier: Modifier = Mod
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeader("Your garage", actionLabel = "See all") { onOpenModule("vehicles") }
-            VehicleCard(PreviewContent.Vehicle, "Service check in 18 days · preview record", leading = { Icon(Icons.Default.DirectionsCar, null, tint = MaterialTheme.colorScheme.primary) })
+            SectionHeader("Your garage", actionLabel = "See all", onAction = onOpenVehicles)
+            when {
+                vehicleState.loading -> androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp))
+                !vehicleState.signedIn -> EmptyState("Sign in to view your garage", "Vehicle profiles are private to their account.", action = {
+                    SecondaryButton("Open Profile", onOpenProfile)
+                })
+                vehicleState.vehicles.isEmpty() -> EmptyState("No vehicles yet", "Add a car or motorcycle to start your garage.", action = {
+                    SecondaryButton("Add a vehicle", onOpenVehicles)
+                })
+                else -> vehicleState.vehicles.take(2).forEach { vehicle ->
+                    VehicleCard(
+                        vehicle.nickname,
+                        listOfNotNull(vehicle.manufacturer, vehicle.model).joinToString(" ").ifBlank { if (vehicle.vehicleType.name == "CAR") "Car" else "Motorcycle" },
+                        modifier = Modifier.fillMaxWidth().clickable { onOpenVehicle(vehicle.vehicleId) },
+                        leading = { Icon(Icons.Default.DirectionsCar, null, tint = MaterialTheme.colorScheme.primary) },
+                    )
+                }
+            }
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeader("Quick actions")
@@ -220,29 +245,14 @@ fun HomeDashboardScreen(onOpenModule: (String) -> Unit, modifier: Modifier = Mod
 }
 
 @Composable
-fun VehiclesScreen(onOpenModule: (String) -> Unit, modifier: Modifier = Modifier) {
-    var showEmpty by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Your vehicles", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("Keep the essentials for every ride together.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            StatusBadge(PreviewContent.Label)
-        }
-        PrimaryButton("Add a vehicle", { onOpenModule("vehicles/add") }, Modifier.fillMaxWidth())
-        if (showEmpty) {
-            EmptyState("No vehicles yet", "Your vehicle list will appear here after this foundation phase.", action = {
-                SecondaryButton("Return to preview", { showEmpty = false })
-            })
-        } else {
-            VehicleCard(PreviewContent.Vehicle, "SUV · Added for display preview · sample only", leading = { Icon(Icons.Default.DirectionsCar, null, tint = MaterialTheme.colorScheme.primary) })
-            VehicleCard("2019 Royal Enfield Himalayan", "Motorcycle · Preview record", leading = { Icon(Icons.Default.DirectionsCar, null, tint = MaterialTheme.colorScheme.primary) })
-        }
-        SectionHeader("Maintenance reminders")
-        DashboardCard("Tyre pressure check", "Before your next long drive · sample reminder", leading = { Icon(Icons.Default.Tune, null, tint = MaterialTheme.colorScheme.tertiary) })
-        SecondaryButton(if (showEmpty) "Show preview vehicles" else "Preview empty state", { showEmpty = !showEmpty }, Modifier.fillMaxWidth())
-        Text("Sample vehicles are not saved as real vehicle records.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
+fun VehiclesScreen(
+    state: VehicleUiState,
+    onAddVehicle: () -> Unit,
+    onOpenVehicle: (String) -> Unit,
+    onOpenProfile: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) = GarageScreen(state, onAddVehicle, onOpenVehicle, onOpenProfile, onRetry, modifier)
 
 @Composable
 fun TripsScreen(onOpenModule: (String) -> Unit, modifier: Modifier = Modifier) {

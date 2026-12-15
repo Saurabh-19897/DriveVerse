@@ -8,9 +8,9 @@ This assessment assumes no billing account/payment method, no paid APIs or backe
 
 | Feature | Approach / boundary |
 | --- | --- |
-| Vehicle records, maintenance notes, personal expenses | Local Room storage; user-controlled export and deletion. |
+| Vehicle records, maintenance notes, personal expenses | Local Room storage and user deletion. Phase 05 vehicle export/restore and cloud synchronization are not approved. |
 | Trip plans and notes | Local Room records and JSON import/export; no cloud backup implied. |
-| Photos and documents | App-private local files and metadata; explicit user export/share; no Firebase Storage. |
+| Photos and documents | App-private local files and metadata; vehicle documents have no cloud upload path and Phase 05 excludes export/share; no Firebase Storage. |
 | Preferences | DataStore. |
 | QR generation/scanning | ZXing; invitation QR carries an opaque short-lived token, not private trip data. |
 | Local reminders | Android notifications; permission and OS delivery rules apply. |

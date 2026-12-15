@@ -16,6 +16,7 @@
 - [Firebase](technical/FIREBASE_INTEGRATION.md)
 - [Supabase Phase 03 integration](technical/SUPABASE_INTEGRATION.md)
 - [Phase 04 authentication and user profile](technical/USER_AUTHENTICATION_AND_PROFILE.md)
+- [Phase 05 vehicle management — approved M0 design and M1 boundary](technical/PHASE_05_VEHICLE_MANAGEMENT.md)
 - [Maps](technical/MAPS_AND_NAVIGATION.md)
 - [Tracking](technical/REALTIME_TRACKING.md)
 - [Push-to-talk](technical/PUSH_TO_TALK.md)
@@ -45,4 +46,4 @@
 
 See repository [README](../README.md) and [AGENTS.md](../AGENTS.md) for constraints.
 
-Current phase: Phase 04 authentication and user management is **COMPLETE as of 2026-12-14** for USR-001–USR-012. Phase 03 local integration foundation is **COMPLETE**. Phase 05 Vehicle Management remains **NOT STARTED and unauthorized**. See the [Phase 04 design](technical/USER_AUTHENTICATION_AND_PROFILE.md), [roadmap](development/ROADMAP.md), and canonical [progress record](development/PROGRESS.md).
+Current phase: Phase 04 is **COMPLETE** for USR-001–USR-012. Phase 05 is **IN PROGRESS**; M1 VEH-001–VEH-004 passed on 2026-12-15. VEH-005–VEH-014 remain NOT STARTED and unauthorized. See [M1 verification](testing/PHASE_05_M1_VERIFICATION.md), [Phase 05 design](technical/PHASE_05_VEHICLE_MANAGEMENT.md), [roadmap](development/ROADMAP.md), and [progress](development/PROGRESS.md).

@@ -18,3 +18,7 @@ Proposed periods need approval. Phase 04 implements deletion for Firebase identi
 | Diagnostics | Provider-controlled | Verify terms before release | Minimize and document controls |
 
 Deletion reports partial failure honestly. Revocation stops new location writes immediately even if remote cleanup fails.
+
+### Approved Phase 05 retention plan (implementation gated by milestone)
+
+M1 vehicle profiles and initial odometer readings stay in Room until the user deletes a vehicle or the account. Vehicle deletion cascades its odometer children. Account deletion removes the target `user_profiles` row and, by FK cascade, only its vehicles and readings in the existing recoverable Phase 04 workflow; do not remove another UID's records. Sign-out is not deletion. Future M2 documents stay in app-private local files only and must be removed with their vehicle/account, with interrupted imports and orphan recovery. App-layer encryption, cloud backup/sync, export/restore and recovery on a different device are not provided. App-private sandboxing does not protect against rooted/compromised or unlocked-device access, and flash deletion is not guaranteed physical erasure. Each later milestone must add cleanup in the same milestone that introduces persistent records or files.

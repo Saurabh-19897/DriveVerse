@@ -1,6 +1,6 @@
 # Master Progress Tracker
 
-Phase 03 is **COMPLETE as of 2026-12-11**, per the project owner's status. Phase 04 is **COMPLETE as of 2026-12-14** for USR-001 through USR-012; its final evidence is recorded below and in [TEST_STRATEGY.md](../testing/TEST_STRATEGY.md) and [CLOUD_CONFIGURATION.md](../deployment/CLOUD_CONFIGURATION.md). Phase 05 remains NOT STARTED and unauthorized.
+Phase 03 is **COMPLETE as of 2026-12-11**. Phase 04 is **COMPLETE as of 2026-12-14** for USR-001–USR-012; historical evidence is preserved below. Phase 05 is **IN PROGRESS**: M1 for VEH-001–VEH-004 passed on 2026-12-15. VEH-005–VEH-014 remain NOT STARTED and unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md).
 
 ## Phase tracking
 
@@ -9,9 +9,22 @@ Phase 03 is **COMPLETE as of 2026-12-11**, per the project owner's status. Phase
 | 01 — Documentation and repository foundation | Documentation baseline present locally | Canonical documentation and traceability exist. GitHub owner/URL and remote setup remain unresolved in the legacy progress record. |
 | 02 — Android foundation and design system | IMPLEMENTED | Android foundation and five-tab Compose design system are in `android/`. `assembleDebug`, `testDebugUnitTest`, `lintDebug`, and `compileDebugAndroidTestKotlin` passed. Instrumentation tests were not run because no emulator or device was available. No Firebase/Supabase resources are configured. |
 | 03 — Hybrid cloud integration and infrastructure foundation | COMPLETE (2026-12-11) | Project-owner completion status for the approved local integration foundation. Deno tests pass 38/38 and all four Edge Function entrypoints type-check. Service-account OAuth and the required effective IAM permissions were verified; no additional IAM grant was made. Phase 04's scoped hosted resources are recorded below. Real-token feature behavior and device FCM delivery remain unverified. |
-| 04 — Authentication and user management | COMPLETE (2026-12-14) | All mandatory USR-001–USR-012 criteria passed. Live email/Google auth and provisioning, profile/contact/privacy/notification acceptance, private A/B storage, mobile-data photo lifecycle, offline Home/Profile, account-deletion recovery (10/10), and Google failure handling (3/3 unit plus 3/3 instrumentation) are recorded. The owner manually verified exact live RTDB registration removal and re-registration with a different key. The separate exact-key instrumentation was not run. Phase 05 remains NOT STARTED and unauthorized. |
+| 04 — Authentication and user management | COMPLETE (2026-12-14) | All mandatory USR-001–USR-012 criteria passed. Live email/Google auth and provisioning, profile/contact/privacy/notification acceptance, private A/B storage, mobile-data photo lifecycle, offline Home/Profile, account-deletion recovery (10/10), and Google failure handling (3/3 unit plus 3/3 instrumentation) are recorded. The owner manually verified exact live RTDB registration removal and re-registration with a different key. The separate exact-key instrumentation was not run. |
+| 05 — Vehicle management | IN PROGRESS (M1 GO, 2026-12-15) | VEH-001–VEH-004 PASS; local Room migration, device offline CRUD, account isolation/deletion and regressions verified. VEH-005–VEH-014 remain NOT STARTED and unauthorized. [M1 evidence](../testing/PHASE_05_M1_VERIFICATION.md). |
 
-Phase 02 preview destinations and Phase 03 security controls remain. Phase 04 is the only authorized business scope; Phase 05+ remains NOT STARTED.
+Phase 02 preview destinations and Phase 03 security controls remain. Phase 04 is complete. Phase 05 M1 is the only authorized business scope; later Phase 05 requirements remain NOT STARTED and unauthorized.
+
+### Phase 05 M1 closure — 2026-12-15
+
+M1 **GO** for VEH-001–VEH-004: 39/39 JVM tests, 27/27 selected device instrumentation tests and 6/6 Firebase Emulator assertions passed. Debug build and lint passed (0 errors, 7 warnings). Offline CRUD/restart and disposable-account deletion passed on SM-S918B using the local Auth emulator. Phase 05 remains IN PROGRESS; M2–M4 require separate authorization. See [detailed evidence](../testing/PHASE_05_M1_VERIFICATION.md).
+
+### Earlier Phase 05 M1 checkpoint — 2026-12-15 (superseded by closure above)
+
+- M0 documentation is complete. M1 implementation for VEH-001–VEH-004 remains in progress. The app now has vehicle domain validation, a Room v2→v3 schema/migration, UID-scoped transactional repository operations, initial-odometer persistence, Hilt wiring, garage/add/edit/detail/delete flows, typed navigation and Home garage integration. Phase 05 remains IN PROGRESS; no VEH requirement is marked PASS.
+- Fresh local checks: `:app:testDebugUnitTest` passed **38/38** (0 failures/errors/skips); `:app:compileDebugAndroidTestKotlin` passed; `:app:assembleDebug` passed; `:app:lintDebug` passed with **0 errors and 7 warnings**. The new Home composable's modifier-order warning was fixed; remaining warning details are in [TEST_STRATEGY.md](../testing/TEST_STRATEGY.md).
+- Firebase Auth/RTDB Emulator assertions passed **6/6** on 2026-12-14, including owner denial and locked future-business-path rules. The test script returned success, but the outer Firebase CLI exited 1 during local cached-config/update-check cleanup after noting unavailable network and invalid local CLI credentials; no live cloud endpoint or resource was used.
+- Room migration, cascade deletion, repository account-isolation and Compose UI instrumentation sources compile but have not run. `adb devices -l` did not return within 10 seconds and was interrupted; the Android Emulator executable and local AVDs are absent, so no Android target was confirmed. Physical offline/restart CRUD and connected instrumentation remain NOT RUN. No existing account was deleted and no device was installed, cleared or otherwise changed.
+- **Acceptance status:** VEH-001–VEH-004 remain IN PROGRESS; all acceptance cases remain unpassed pending Room/Compose instrumentation and required offline/account-lifecycle evidence. VEH-005–VEH-014 remain NOT STARTED and unauthorized. M2 is not ready to begin; M1 closure is NO-GO until its mandatory evidence is collected.
 
 ### Phase 04 targeted acceptance closure — 2026-12-14
 
@@ -167,10 +180,10 @@ Allowed statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED, TESTED, VERIFIED, BLOCK
 | USR-010 | User Management | Privacy settings | 4 | COMPLETE |
 | USR-011 | User Management | Account deletion | 4 | COMPLETE |
 | USR-012 | User Management | Logout | 4 | COMPLETE |
-| VEH-001 | Vehicle Management | Add and manage multiple vehicles | 5 | NOT STARTED |
-| VEH-002 | Vehicle Management | Car and motorcycle profiles | 5 | NOT STARTED |
-| VEH-003 | Vehicle Management | Vehicle specifications | 5 | NOT STARTED |
-| VEH-004 | Vehicle Management | Registration and insurance details | 5 | NOT STARTED |
+| VEH-001 | Vehicle Management | Add and manage multiple vehicles | 5 | VERIFIED |
+| VEH-002 | Vehicle Management | Car and motorcycle profiles | 5 | VERIFIED |
+| VEH-003 | Vehicle Management | Vehicle specifications | 5 | VERIFIED |
+| VEH-004 | Vehicle Management | Registration and insurance details | 5 | VERIFIED |
 | VEH-005 | Vehicle Management | Vehicle document vault | 5 | NOT STARTED |
 | VEH-006 | Vehicle Management | Fuel logs | 5 | NOT STARTED |
 | VEH-007 | Vehicle Management | Mileage calculations | 5 | NOT STARTED |

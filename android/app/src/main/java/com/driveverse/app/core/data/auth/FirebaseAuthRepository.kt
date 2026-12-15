@@ -185,7 +185,8 @@ class FirebaseAuthRepository @Inject constructor(
         val user = firebaseAuth?.currentUser ?: return failure(AuthFailureCode.CONFIGURATION_MISSING)
         return try {
             user.delete().await()
-            googleIdTokenSource.clearCredentialState()
+            // The deletion coordinator must record the identity deletion before any
+            // further suspension, so it can recover local cleanup after a restart.
             AuthResult.Success(Unit)
         } catch (error: CancellationException) {
             throw error

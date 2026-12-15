@@ -7,7 +7,7 @@
 - Local Room: vehicle records, maintenance notes, personal expenses, trip notes, and local-only user data.
 - App-private files: documents and photos; explicit user-controlled export only.
 - DataStore: small preferences.
-- JSON: deliberate import/export, never automatic cloud backup.
+- JSON: deliberate import/export only for separately authorized scopes; Phase 05 explicitly excludes vehicle export/restore and cloud backup.
 - Firebase Realtime Database on Spark: minimal shared trip metadata, member roles, and consented short-lived convoy location only.
 
 Do not store photos, documents, or large histories in Firebase. Define retention and remove stale location data. Cloud Functions and Cloud Storage are prohibited.

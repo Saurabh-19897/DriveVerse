@@ -315,6 +315,7 @@ class AccountViewModel @Inject constructor(
                 uid?.let(::clearPhotoCache)
                 mutableState.update { it.copy(profilePhoto = null) }
                 showInfo("Account deleted and this device's profile data removed.")
+                googleIdTokenSource.clearCredentialState()
             }
             is AccountDeletionResult.Failure -> {
                 val message = when (result.code) {

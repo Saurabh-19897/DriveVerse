@@ -192,10 +192,13 @@ interface UserAccountDao {
         PrivacyPreferenceEntity::class,
         EmergencyContactEntity::class,
         AccountDeletionJobEntity::class,
+        VehicleEntity::class,
+        OdometerReadingEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class DriveVerseDatabase : RoomDatabase() {
     abstract fun userAccountDao(): UserAccountDao
+    abstract fun vehicleDao(): VehicleDao
 }

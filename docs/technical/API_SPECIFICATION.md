@@ -59,6 +59,10 @@ Successful route/geocode/POI responses use a bounded process-memory cache (direc
 
 There are no endpoints for registration screens, profiles, convoy joining, leader changes, trips, tracking, SOS, chat, expenses or account deletion. Do not treat the API foundation as those implemented features.
 
+## Phase 05 local vehicle boundary
+
+VEH-001–VEH-004 M1 adds no HTTP, Firebase RTDB or Supabase vehicle API. Vehicle/profile/initial-odometer CRUD is through the Android domain repository backed by UID-scoped Room. Existing profile-photo storage calls are unrelated. No file upload contract exists for vehicle documents; later approved document support is local-only. Do not add API paths while implementing M1.
+
 ## Phase 04 local account boundary
 
 Phase 04 keeps the approved profile, preferences and emergency contacts in UID-owned Android Room tables; it adds no profile CRUD or account-deletion Edge Function and no Supabase profile table. Registration, login, verification and password reset are Firebase Authentication client SDK operations. Profile-photo upload/download/deletion reuses the existing `private-storage` contract above. Account deletion removes only the known photo object and the caller's device-token registration before deleting the Firebase identity and local UID-owned rows. See [USER_AUTHENTICATION_AND_PROFILE.md](USER_AUTHENTICATION_AND_PROFILE.md) for the lifecycle and partial-failure contract. No remote API deployment is authorized.

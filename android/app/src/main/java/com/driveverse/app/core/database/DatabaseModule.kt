@@ -18,11 +18,66 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): DriveVerseDatabase =
         Room.databaseBuilder(context, DriveVerseDatabase::class.java, "driveverse.db")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
 
     @Provides
     fun provideUserAccountDao(database: DriveVerseDatabase): UserAccountDao = database.userAccountDao()
+
+    @Provides
+    fun provideVehicleDao(database: DriveVerseDatabase): VehicleDao = database.vehicleDao()
+
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """CREATE TABLE IF NOT EXISTS vehicles (
+                    vehicle_id TEXT NOT NULL PRIMARY KEY,
+                    owner_uid TEXT NOT NULL,
+                    vehicle_type TEXT NOT NULL CHECK(vehicle_type IN ('CAR', 'MOTORCYCLE')),
+                    nickname TEXT NOT NULL CHECK(length(trim(nickname)) BETWEEN 1 AND 60),
+                    manufacturer TEXT CHECK(manufacturer IS NULL OR length(manufacturer) BETWEEN 1 AND 80),
+                    model TEXT CHECK(model IS NULL OR length(model) BETWEEN 1 AND 80),
+                    variant TEXT CHECK(variant IS NULL OR length(variant) BETWEEN 1 AND 80),
+                    manufacturing_year INTEGER CHECK(manufacturing_year IS NULL OR manufacturing_year >= 1885),
+                    registration_number TEXT CHECK(registration_number IS NULL OR length(registration_number) <= 32),
+                    fuel_type TEXT CHECK(fuel_type IS NULL OR fuel_type IN ('PETROL', 'DIESEL', 'LPG', 'CNG', 'HYBRID', 'ELECTRIC', 'OTHER')),
+                    engine_capacity_cc INTEGER CHECK(engine_capacity_cc IS NULL OR engine_capacity_cc BETWEEN 1 AND 20000),
+                    fuel_capacity_milliunits INTEGER CHECK(fuel_capacity_milliunits IS NULL OR fuel_capacity_milliunits BETWEEN 1 AND 500000),
+                    purchase_date TEXT,
+                    colour TEXT CHECK(colour IS NULL OR length(colour) BETWEEN 1 AND 40),
+                    transmission_type TEXT CHECK(transmission_type IS NULL OR transmission_type IN ('MANUAL', 'AUTOMATIC', 'CVT', 'DCT', 'OTHER')),
+                    registration_date TEXT,
+                    registration_expiry_date TEXT,
+                    insurance_provider TEXT CHECK(insurance_provider IS NULL OR length(insurance_provider) BETWEEN 1 AND 100),
+                    insurance_policy_number TEXT CHECK(insurance_policy_number IS NULL OR length(insurance_policy_number) <= 64),
+                    insurance_start_date TEXT,
+                    insurance_expiry_date TEXT,
+                    created_at_ms INTEGER NOT NULL,
+                    updated_at_ms INTEGER NOT NULL CHECK(updated_at_ms >= created_at_ms),
+                    CHECK(vehicle_type = 'CAR' OR transmission_type IS NULL),
+                    CHECK(fuel_type != 'ELECTRIC' OR (engine_capacity_cc IS NULL AND fuel_capacity_milliunits IS NULL)),
+                    CHECK(registration_date IS NULL OR registration_expiry_date IS NULL OR registration_date <= registration_expiry_date),
+                    CHECK(insurance_start_date IS NULL OR insurance_expiry_date IS NULL OR insurance_start_date <= insurance_expiry_date),
+                    FOREIGN KEY(owner_uid) REFERENCES user_profiles(owner_uid) ON DELETE CASCADE
+                )""".trimIndent(),
+            )
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_vehicles_owner_uid_vehicle_id ON vehicles(owner_uid, vehicle_id)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_vehicles_owner_uid_updated_at_ms ON vehicles(owner_uid, updated_at_ms)")
+            db.execSQL(
+                """CREATE TABLE IF NOT EXISTS odometer_readings (
+                    reading_id TEXT NOT NULL PRIMARY KEY,
+                    owner_uid TEXT NOT NULL,
+                    vehicle_id TEXT NOT NULL,
+                    reading_tenths_km INTEGER NOT NULL CHECK(reading_tenths_km BETWEEN 0 AND 99999999),
+                    recorded_at_ms INTEGER NOT NULL,
+                    source TEXT NOT NULL CHECK(source IN ('INITIAL')),
+                    FOREIGN KEY(owner_uid, vehicle_id) REFERENCES vehicles(owner_uid, vehicle_id) ON DELETE CASCADE
+                )""".trimIndent(),
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_odometer_readings_owner_uid_vehicle_id_recorded_at_ms ON odometer_readings(owner_uid, vehicle_id, recorded_at_ms)")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_odometer_readings_owner_uid_vehicle_id_source ON odometer_readings(owner_uid, vehicle_id, source)")
+        }
+    }
 
     val MIGRATION_1_2 = object : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {

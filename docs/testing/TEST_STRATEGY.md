@@ -1,6 +1,41 @@
 # Test Strategy
 
+## Phase 05 M1 closure — 2026-12-15
+
+**GO** for VEH-001–VEH-004. Final selected checks: 39/39 JVM, 27/27 device instrumentation and 6/6 Firebase Emulator assertions; debug build and lint passed (0 errors, 7 warnings). Offline and disposable-account lifecycle checks passed. See [M1 verification](PHASE_05_M1_VERIFICATION.md) for commands, evidence and limitations. Phase 05 remains IN PROGRESS; M2–M4 are unauthorized.
+
 No suite was run in Phase 01.
+
+## Phase 05 M1 verification plan (approved)
+
+M1 is authorized only for VEH-001–VEH-004. Run vehicle validator/model boundary tests as local unit tests; Room DAO, transactional CRUD, FK, populated v2→v3 migration and account cleanup as Room/instrumentation tests; repository Auth A/B/sign-out/signed-out isolation with fake sessions; Compose screen/navigation tests on an available emulator/device; build/lint and relevant Phase 02–04 regressions. Offline CRUD is a local Room test plus device airplane-mode/restart check where available. All detailed case definitions are in [TEST_CASES.md](TEST_CASES.md) and supplemental P05-MIG/LIFE/DELETE/UI/REG cases. Use only synthetic UIDs and test databases; never target a live user's data. No Firebase/Supabase deployment is part of M1. A test without an available device/emulator remains NOT RUN and is excluded from PASS counts.
+
+## Earlier Phase 05 M1 execution checkpoint — 2026-12-15 (historical)
+
+M1 implementation is in progress. This checkpoint records actual local verification; it does not close an acceptance case or mark a VEH requirement passed.
+
+| Gate | Command / environment | Result |
+|---|---|---|
+| Android JVM suite | Gradle 9.4.1, Android Studio JBR Java 21, offline; `:app:testDebugUnitTest` | **PASS — 38 tests, 0 failures, 0 errors, 0 skipped.** Includes 6 vehicle validator tests and the existing 10 account-deletion recovery tests plus auth, navigation-destination, formatter and notification-payload unit coverage. |
+| Android test-source compilation | `:app:compileDebugAndroidTestKotlin` | **PASS — source compilation only.** `UserAccountMigrationTest`, `RoomVehicleRepositoryTest` and the new `VehicleScreensTest` compile alongside existing Compose/navigation instrumentation; no instrumentation was executed. |
+| Debug package | `:app:assembleDebug` | **PASS — BUILD SUCCESSFUL.** The generated debug APK is local build output and was not installed on a device. |
+| Android lint | `:app:lintDebug` | **PASS — task successful, 0 errors and 7 warnings.** Warnings are in existing target SDK, Credential Manager, resource lookup, SDK guard and SharedPreferences KTX call sites; the M1 Home composable modifier warning was corrected, and no vehicle-domain, Room-entity or vehicle-screen lint finding was reported. |
+| Firebase Auth/RTDB Emulator regression | `npm --prefix firebase test` (run 2026-12-14); local `demo-driveverse` emulators | **6/6 Node assertions passed**, including cross-UID and locked future-business-path rules. The overall Firebase CLI command exited 1 after the test script succeeded because its cached config/update-check cleanup reported unavailable network and invalid local CLI credentials. This is recorded as a runner failure, not an assertion failure. No live Firebase project was contacted or changed. |
+| Connected Room/Compose instrumentation and physical offline CRUD | `adb devices -l`; no connected Gradle test was started | **NOT RUN.** Eight M1-specific instrumentation methods (3 migration/schema, 1 repository isolation, 4 UI) and existing connected navigation tests were not executed. The ADB device query did not return within 10 seconds and was interrupted; the Android Emulator executable and local AVDs are absent. Android-test compilation is not execution evidence. No device was installed, cleared or otherwise changed. |
+| Requirement acceptance cases | TST-013–TST-016, TST-190–TST-193, P05-MIG-001, P05-LIFE-001, P05-DELETE-001, P05-UI-001, P05-REG-001 | **NOT RUN as complete acceptance cases.** The unit suite gives partial validator evidence only. Room migration/cascade, transactional repository CRUD, account switching, UI, and device offline/restart scenarios still need instrumentation or an available test target. |
+
+**Current counts:** 38 Android unit tests passed; 6 Firebase Emulator assertions passed; 0 test/assertion failures. The Firebase CLI wrapper exited 1 after those assertions. Eight M1-specific instrumentation methods and manual device scenarios were not run. No Phase 05 requirement is PASS; VEH-001–VEH-004 remain IN PROGRESS, and VEH-005–VEH-014 remain NOT STARTED.
+
+### Earlier manual prerequisite to close M1 (historical)
+
+No Firebase Console, Supabase, billing, or cloud configuration change is required. This workspace has no Android Emulator executable or local AVD, and ADB did not return a device list. The remaining automated Room/Compose and device checks require an authorized Android target:
+
+1. In Android Studio **SDK Manager → SDK Tools**, install **Android Emulator** and one compatible emulator system image (API 36 is suitable for this project). In **Device Manager**, create and start a disposable AVD. Alternatively, connect a designated test device with USB debugging enabled; do not use a device containing production DriveVerse data or a non-test account session.
+2. In PowerShell run `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices -l`. Expected: the command returns promptly and lists the emulator or selected test device with state `device` (not `offline` or `unauthorized`).
+3. From `C:\DriveVerse\android`, run `.\gradlew.bat :app:connectedDebugAndroidTest`. Expected: Gradle completes with `BUILD SUCCESSFUL`; review the HTML report at `app\build\reports\androidTests\connected\debug\index.html` and XML results under `app\build\outputs\androidTest-results\connected\debug\`.
+4. Run any UI airplane-mode CRUD check only in a disposable test session: establish the approved test session while online, switch the AVD/device to Airplane mode, create/edit/delete synthetic vehicles, restart the app, then restore connectivity and confirm the local records remain. No cross-device upload or synchronization is expected. Do not use or delete an existing non-test account.
+
+If these checks fail or no test target is available, retain the failure/NOT RUN status; do not bypass the gate or use a live account to manufacture evidence.
 
 ## Phase 04 targeted acceptance closure — 2026-12-14
 

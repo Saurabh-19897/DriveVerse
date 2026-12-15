@@ -1,6 +1,6 @@
 # Dependency-Aware Development Roadmap
 
-Implementation is authorized one phase at a time by this roadmap and explicit project-owner instructions. Phase 03 local integration is complete. Phase 04 is authorized for USR-001 through USR-012 only; Phase 05 and later business functionality remain unauthorized. Security, privacy, offline support and tests are gates throughout.
+Implementation is authorized one phase at a time by this roadmap and explicit project-owner instructions. Phase 03 local integration and Phase 04 USR-001–USR-012 are complete. Phase 05 M0 is approved; only M1 for VEH-001–VEH-004 is authorized. VEH-005–VEH-014 and later business functionality remain unauthorized. Security, privacy, offline support and tests are gates throughout.
 
 ## Phase 01 — Documentation and repository foundation
 
@@ -43,13 +43,14 @@ Implementation is authorized one phase at a time by this roadmap and explicit pr
 
 ## Phase 05 — Vehicle management
 
-- **Objectives:** Local records, documents and reminders.
-- **Dependencies:** 02–04
-- **Deliverables:** Room-backed vehicle module.
-- **Testing:** CRUD, validation, offline.
-- **Entry criteria:** Local storage baseline.
-- **Exit criteria:** Ownership and offline behavior verified.
-- **Readiness (2026-12-14):** The Phase 02–04 dependencies are complete and the existing Room foundation supplies the local storage baseline, so roadmap prerequisites are **met**. The roadmap testing focus is CRUD, validation and offline behavior; exit requires ownership and offline behavior verified. Phase 05 implementation remains **NOT STARTED and unauthorized** by the current instruction; VEH-001–VEH-014 remain roadmap scope only.
+- **Objectives:** Local-only vehicle profiles, UID isolation, initial odometer persistence and account cleanup.
+- **Dependencies:** Completed Phases 02–04; Room v2 account/profile schema; active Firebase Auth session.
+- **Milestones:** M0 approved requirements/design (complete); M1 VEH-001–VEH-004 only; M2 VEH-005 documents; M3 VEH-006–VEH-012 fuel, odometer integrations, service and reminders; M4 VEH-013–VEH-014 expenses/history/statistics. M2–M4 require separate authorization.
+- **M1 deliverables:** Non-destructive Room v2→v3 migration; owner-scoped vehicle and minimum odometer entities; domain validation; repository/Hilt; garage/add/edit/detail/delete and Home garage integration; offline local CRUD; profile-cascade account cleanup preserving Phase 04 recovery; tests.
+- **Not in scope:** Vehicle cloud paths, Firebase Storage, Supabase vehicle uploads, cross-device synchronization, cloud backup/export, documents, fuel/service/reminder/expense/statistics behavior, or any VEH-005–VEH-014 implementation.
+- **Entry criteria:** M0 decisions approved; Phase 04 complete; no unresolved product decision blocking VEH-001–VEH-004; preserve existing user/device test data.
+- **Exit criteria:** VEH-001–VEH-004 evidence; populated v2→v3 migration preserves Phase 04 data; transactional initial odometer; owner-scoped CRUD; sign-out/account-switch isolation; target-account deletion cascade and existing deletion recovery; tests/build/lint results recorded. No PASS without evidence.
+- **Status (2026-12-15): IN PROGRESS; M1 GO.** VEH-001–VEH-004 passed the scoped verification gates: 39 JVM, 27 selected device instrumentation and 6 Firebase Emulator assertions passed; build and lint passed. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md). VEH-005–VEH-014 remain NOT STARTED and unauthorized. M2 is ready for an owner decision and remains unauthorized.
 
 ## Phase 06 — Trip planning and maps
 

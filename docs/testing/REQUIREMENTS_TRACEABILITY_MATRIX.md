@@ -12,9 +12,20 @@ Phase 03 infrastructure verification is tracked separately from the 177 business
 | P3-SUPABASE-002 | SQL RLS, storage, rate-limit and `ensure_rls` tests | Local Supabase CLI 3.5.0 revised pgTAP passed 25/25. On 2026-12-12 exactly four reviewed Phase 04 migrations were applied remotely; hosted ACL, RLS, bucket and function grants were read-only verified afterward. The two `rls_auto_enable()` Advisor warnings cleared. |
 | P3-DEVICE-001 / P3-LIVE-001 | Device and live-service verification | PARTIAL — Firebase OAuth and effective IAM were verified without grants. On 2026-12-14, authenticated role provisioning returned HTTP 200 and private-photo upload returned HTTP 201 after the authorized function correction. No-auth/malformed-token probes still return 401. Photo lifecycle beyond initial upload and FCM delivery remain unverified. Earlier connected navigation/Room tests passed 2/2; the owner-authorized installed APK remains in use on `SM-S918B`. |
 
+## Phase 05 M1 implementation status — 2026-12-15
+
+M1 **GO** on 2026-12-15: VEH-001–VEH-004 **PASS**. Phase 05 remains IN PROGRESS; VEH-005–VEH-014 remain NOT STARTED and unauthorized. [M1 verification](PHASE_05_M1_VERIFICATION.md) records the 39 JVM, 27 selected device and 6 Firebase Emulator checks, offline and account lifecycle evidence, and limitations.
+
+| Requirement | Acceptance status | Evidence |
+|---|---|---|
+| VEH-001 | PASS | Room CRUD, rollback, UID isolation, offline and disposable account deletion |
+| VEH-002 | PASS | Device car/motorcycle flows; validator type/fuel matrix and repository rejection |
+| VEH-003 | PASS | Optional and boundary round trips, applicability and validation tests |
+| VEH-004 | PASS | Registration/insurance round trip, date and length validation, privacy review |
+
 ## Phase 04 acceptance status — refreshed 2026-12-14
 
-This is the current acceptance matrix; historical results remain below for audit. Phase 04 is **COMPLETE as of 2026-12-14**: all mandatory USR-001–USR-012 acceptance criteria have evidence recorded below. Phase 05 remains NOT STARTED and unauthorized.
+This is the current acceptance matrix; historical results remain below for audit. Phase 04 is **COMPLETE as of 2026-12-14**: all mandatory USR-001–USR-012 acceptance criteria have evidence recorded below. Phase 05 M0 is approved; M1 for VEH-001–VEH-004 passed on 2026-12-15. VEH-005–VEH-014 remain unauthorized.
 
 | Requirement | Acceptance scenario / expected result | Actual result and evidence | Status / remaining limitation |
 |---|---|---|---|
@@ -46,20 +57,20 @@ Cross-cutting evidence: the targeted account-deletion unit suite passed **10/10*
 | USR-010 | BR-01 | USR-010 | TECH-USR-010 | TST-010, TST-187, P04-010/P04-013 | 4 | Yes — FEATURES.md |
 | USR-011 | BR-01 | USR-011 | TECH-USR-011 | TST-011, TST-188, P04-011/P04-013 | 4 | Yes — FEATURES.md |
 | USR-012 | BR-01 | USR-012 | TECH-USR-012 | TST-012, TST-189, P04-012/P04-014 | 4 | Yes — FEATURES.md |
-| VEH-001 | BR-02 | VEH-001 | TECH-VEH-001 | TST-013, TST-190 | 5 | Yes — FEATURES.md |
-| VEH-002 | BR-02 | VEH-002 | TECH-VEH-002 | TST-014, TST-191 | 5 | Yes — FEATURES.md |
-| VEH-003 | BR-02 | VEH-003 | TECH-VEH-003 | TST-015, TST-192 | 5 | Yes — FEATURES.md |
-| VEH-004 | BR-02 | VEH-004 | TECH-VEH-004 | TST-016, TST-193 | 5 | Yes — FEATURES.md |
-| VEH-005 | BR-02 | VEH-005 | TECH-VEH-005 | TST-017, TST-194 | 5 | Yes — FEATURES.md |
-| VEH-006 | BR-02 | VEH-006 | TECH-VEH-006 | TST-018, TST-195 | 5 | Yes — FEATURES.md |
-| VEH-007 | BR-02 | VEH-007 | TECH-VEH-007 | TST-019, TST-196 | 5 | Yes — FEATURES.md |
-| VEH-008 | BR-02 | VEH-008 | TECH-VEH-008 | TST-020, TST-197 | 5 | Yes — FEATURES.md |
-| VEH-009 | BR-02 | VEH-009 | TECH-VEH-009 | TST-021, TST-198 | 5 | Yes — FEATURES.md |
-| VEH-010 | BR-02 | VEH-010 | TECH-VEH-010 | TST-022, TST-199 | 5 | Yes — FEATURES.md |
-| VEH-011 | BR-02 | VEH-011 | TECH-VEH-011 | TST-023, TST-200 | 5 | Yes — FEATURES.md |
-| VEH-012 | BR-02 | VEH-012 | TECH-VEH-012 | TST-024, TST-201 | 5 | Yes — FEATURES.md |
-| VEH-013 | BR-02 | VEH-013 | TECH-VEH-013 | TST-025, TST-202 | 5 | Yes — FEATURES.md |
-| VEH-014 | BR-02 | VEH-014 | TECH-VEH-014 | TST-026, TST-203 | 5 | Yes — FEATURES.md |
+| VEH-001 | BR-02 | VEH-001 | TECH-VEH-001 | TST-013, TST-190, P05-MIG-001, P05-LIFE-001, P05-DELETE-001 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-002 | BR-02 | VEH-002 | TECH-VEH-002 | TST-014, TST-191 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-003 | BR-02 | VEH-003 | TECH-VEH-003 | TST-015, TST-192, P05-MIG-001 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-004 | BR-02 | VEH-004 | TECH-VEH-004 | TST-016, TST-193 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-005 | BR-02 | VEH-005 | TECH-VEH-005 | TST-017, TST-194, P05-DOC-001 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-006 | BR-02 | VEH-006 | TECH-VEH-006 | TST-018, TST-195 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-007 | BR-02 | VEH-007 | TECH-VEH-007 | TST-019, TST-196 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-008 | BR-02 | VEH-008 | TECH-VEH-008 | TST-020, TST-197, P05-MIG-001 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-009 | BR-02 | VEH-009 | TECH-VEH-009 | TST-021, TST-198 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-010 | BR-02 | VEH-010 | TECH-VEH-010 | TST-022, TST-199 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-011 | BR-02 | VEH-011 | TECH-VEH-011 | TST-023, TST-200 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-012 | BR-02 | VEH-012 | TECH-VEH-012 | TST-024, TST-201 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-013 | BR-02 | VEH-013 | TECH-VEH-013 | TST-025, TST-202 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
+| VEH-014 | BR-02 | VEH-014 | TECH-VEH-014 | TST-026, TST-203 | 5 | Yes — FEATURES.md / PHASE_05_VEHICLE_MANAGEMENT.md |
 | TRP-001 | BR-03 | TRP-001 | TECH-TRP-001 | TST-027, TST-204 | 6 | Yes — FEATURES.md |
 | TRP-002 | BR-03 | TRP-002 | TECH-TRP-002 | TST-028, TST-205 | 6 | Yes — FEATURES.md |
 | TRP-003 | BR-03 | TRP-003 | TECH-TRP-003 | TST-029, TST-206 | 6 | Yes — FEATURES.md |

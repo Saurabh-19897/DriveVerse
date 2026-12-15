@@ -13,6 +13,12 @@ Enforce at the database/service boundary; UI visibility is not authorization.
 | Invite/member/leader changes | Deny | Deny | Deny except approved join | Enumerated validated actions | Deny |
 | Supabase files | Deny | Own only | Explicit trip policy only | No automatic access | Deny |
 
+### Approved Phase 05 local vehicle boundary
+
+M1 vehicle/profile and odometer rows are device-local Room data, not RTDB or Supabase resources. `AuthRepository.currentUser().uid` is the only owner authority; repository APIs do not accept UID from UI, route or request payload. Every DAO read/update/delete filters `(owner_uid, vehicle_id)`; guessed or edited route IDs therefore resolve only within the active owner's scope. Sign-out and account switches clear presented data while retaining local rows; matching UID reauthentication restores access. `user_profiles` ownership and vehicle→odometer foreign keys cascade deletion only within the owner's account. Existing Firebase business-path default denial is unchanged. No Firebase or Supabase configuration change is required.
+
+Future document files (VEH-005, not M1) are app-private and owner/vehicle-associated, opened only after metadata and active UID checks. No public URLs, cloud file access or cross-account URI reuse. App-private storage without app-layer encryption does not protect against rooted/compromised or unlocked-device access; no claim of guaranteed flash erasure.
+
 ## RTDB rules
 Current Phase 03 rules deny the root and every business path. The sole exception is `/deviceTokens/{uid}/{deviceKey}` for authenticated users whose UID matches the path. Token structure, platform and timestamps are validated. No trip membership, location, invitation, message or leader action is available. Add business paths only with emulator-proven member/leader checks; never trust client role values.
 

@@ -42,7 +42,7 @@ Repositories must allow Firebase or Room implementations to be replaced without 
 
 ## Data placement and offline behavior
 
-- Keep vehicle records, personal expenses, photos, documents, and offline trip notes local by default. Room stores queryable records; files stay in app-private storage; DataStore holds small preferences; JSON supports explicit export/import.
+- Keep vehicle records, personal expenses, photos, documents, and offline trip notes local by default. Room stores queryable records; files stay in app-private storage; DataStore holds small preferences. Although JSON interchange may be considered for separately authorized data, Phase 05 explicitly excludes vehicle export/restore and cloud backup/sync.
 - Firebase Realtime Database holds only the small shared state needed for trips, membership, and opt-in convoy location. Do not put photos, documents, or large histories in it.
 - Queue appropriate user-initiated changes locally while offline, then reconcile on reconnection with conflict handling. Presence and live location are ephemeral and must not replay as stale updates.
 - Never promise automatic cloud backup of local files in this architecture.

@@ -1,0 +1,133 @@
+package com.driveverse.app.core.database
+
+import androidx.room.ColumnInfo
+import androidx.room.Dao
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Entity(
+    tableName = "vehicles",
+    foreignKeys = [
+        ForeignKey(
+            entity = UserProfileEntity::class,
+            parentColumns = ["owner_uid"],
+            childColumns = ["owner_uid"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [
+        Index(value = ["owner_uid", "vehicle_id"], unique = true),
+        Index(value = ["owner_uid", "updated_at_ms"]),
+    ],
+)
+data class VehicleEntity(
+    @PrimaryKey @ColumnInfo(name = "vehicle_id") val vehicleId: String,
+    @ColumnInfo(name = "owner_uid") val ownerUid: String,
+    @ColumnInfo(name = "vehicle_type") val vehicleType: String,
+    val nickname: String,
+    val manufacturer: String?,
+    val model: String?,
+    val variant: String?,
+    @ColumnInfo(name = "manufacturing_year") val manufacturingYear: Int?,
+    @ColumnInfo(name = "registration_number") val registrationNumber: String?,
+    @ColumnInfo(name = "fuel_type") val fuelType: String?,
+    @ColumnInfo(name = "engine_capacity_cc") val engineCapacityCc: Int?,
+    @ColumnInfo(name = "fuel_capacity_milliunits") val fuelCapacityMilliunits: Long?,
+    @ColumnInfo(name = "purchase_date") val purchaseDate: String?,
+    val colour: String?,
+    @ColumnInfo(name = "transmission_type") val transmissionType: String?,
+    @ColumnInfo(name = "registration_date") val registrationDate: String?,
+    @ColumnInfo(name = "registration_expiry_date") val registrationExpiryDate: String?,
+    @ColumnInfo(name = "insurance_provider") val insuranceProvider: String?,
+    @ColumnInfo(name = "insurance_policy_number") val insurancePolicyNumber: String?,
+    @ColumnInfo(name = "insurance_start_date") val insuranceStartDate: String?,
+    @ColumnInfo(name = "insurance_expiry_date") val insuranceExpiryDate: String?,
+    @ColumnInfo(name = "created_at_ms") val createdAtMs: Long,
+    @ColumnInfo(name = "updated_at_ms") val updatedAtMs: Long,
+)
+
+@Entity(
+    tableName = "odometer_readings",
+    foreignKeys = [
+        ForeignKey(
+            entity = VehicleEntity::class,
+            parentColumns = ["owner_uid", "vehicle_id"],
+            childColumns = ["owner_uid", "vehicle_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [
+        Index(value = ["owner_uid", "vehicle_id", "recorded_at_ms"]),
+        Index(value = ["owner_uid", "vehicle_id", "source"], unique = true),
+    ],
+)
+data class OdometerReadingEntity(
+    @PrimaryKey @ColumnInfo(name = "reading_id") val readingId: String,
+    @ColumnInfo(name = "owner_uid") val ownerUid: String,
+    @ColumnInfo(name = "vehicle_id") val vehicleId: String,
+    @ColumnInfo(name = "reading_tenths_km") val readingTenthsKm: Long,
+    @ColumnInfo(name = "recorded_at_ms") val recordedAtMs: Long,
+    val source: String,
+)
+
+data class VehicleWithLatestOdometer(
+    @Embedded val vehicle: VehicleEntity,
+    @ColumnInfo(name = "latest_odometer_tenths_km") val latestOdometerTenthsKm: Long?,
+)
+
+@Dao
+interface VehicleDao {
+    @Query(
+        """SELECT v.*, (
+            SELECT o.reading_tenths_km FROM odometer_readings AS o
+            WHERE o.owner_uid = :ownerUid AND o.vehicle_id = v.vehicle_id
+            ORDER BY o.recorded_at_ms DESC, o.reading_id DESC LIMIT 1
+        ) AS latest_odometer_tenths_km
+        FROM vehicles AS v WHERE v.owner_uid = :ownerUid
+        ORDER BY v.updated_at_ms DESC, v.vehicle_id ASC""",
+    )
+    fun observeVehicles(ownerUid: String): Flow<List<VehicleWithLatestOdometer>>
+
+    @Query(
+        """SELECT v.*, (
+            SELECT o.reading_tenths_km FROM odometer_readings AS o
+            WHERE o.owner_uid = :ownerUid AND o.vehicle_id = v.vehicle_id
+            ORDER BY o.recorded_at_ms DESC, o.reading_id DESC LIMIT 1
+        ) AS latest_odometer_tenths_km
+        FROM vehicles AS v WHERE v.owner_uid = :ownerUid AND v.vehicle_id = :vehicleId LIMIT 1""",
+    )
+    fun observeVehicle(ownerUid: String, vehicleId: String): Flow<VehicleWithLatestOdometer?>
+
+    @Query("SELECT * FROM vehicles WHERE owner_uid = :ownerUid AND vehicle_id = :vehicleId LIMIT 1")
+    suspend fun getVehicle(ownerUid: String, vehicleId: String): VehicleEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertVehicle(vehicle: VehicleEntity)
+
+    @Update
+    suspend fun updateVehicle(vehicle: VehicleEntity): Int
+
+    @Query("DELETE FROM vehicles WHERE owner_uid = :ownerUid AND vehicle_id = :vehicleId")
+    suspend fun deleteVehicle(ownerUid: String, vehicleId: String): Int
+
+    @Query("SELECT * FROM odometer_readings WHERE owner_uid = :ownerUid AND vehicle_id = :vehicleId ORDER BY recorded_at_ms, reading_id")
+    suspend fun odometerReadings(ownerUid: String, vehicleId: String): List<OdometerReadingEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertOdometerReading(reading: OdometerReadingEntity)
+
+    @Transaction
+    suspend fun insertVehicleWithInitialOdometer(vehicle: VehicleEntity, reading: OdometerReadingEntity?) {
+        insertVehicle(vehicle)
+        if (reading != null) insertOdometerReading(reading)
+    }
+}

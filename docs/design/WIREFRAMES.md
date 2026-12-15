@@ -6,7 +6,7 @@ Descriptions are design requirements, not implemented screens.
 App bar/profile, next-trip card, convoy status/freshness, vehicle/reminder tiles, Plan Trip action, location-sharing state and bottom navigation. Offline state distinguishes local from remote.
 
 ## Vehicle dashboard
-Vehicle selector, specifications, odometer, maintenance, insurance/PUC dates, local documents and add/edit controls. Empty/loading/error/expiry states.
+**M1:** Garage list/empty state and Add vehicle action. Vehicle details show saved profile fields plus the latest odometer derived from the canonical initial reading when present; Edit and confirmed Delete actions. Car/motorcycle form shows applicable optional specifications and registration/insurance inputs, with field validation and recoverable errors. **Later only when separately authorized:** document, fuel, service, reminder, expense and statistics areas. M1 has no preview vehicle rows or later-feature actions.
 
 ## Trip planner
 Endpoints, ordered waypoints, map preview, departure, itinerary, labeled fuel/budget estimates, checklist and save. Manual route works without provider.

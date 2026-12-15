@@ -10,6 +10,7 @@
 - Firebase/Supabase/map/notification SDK details stay inside integration and data layers. The hybrid Firebase Spark/Supabase Free architecture is mandatory; current cloud source/configuration is local only.
 - Phase 04 adds Firebase email/password and Google credential flows through `AuthRepository`/`FirebaseAuthRepository`; `AccountViewModel` owns UI state. UID-scoped Room profile/preferences/contact data uses `UserAccountRepository`; local edits remain available without network.
 - Account deletion is orchestrated by `AccountDeletionCoordinator`: reauthentication happens at the presentation boundary, the coordinator removes the known private photo and device-token record before Firebase identity deletion, then deletes UID-owned Room rows transactionally. A persisted retry phase supports recovery without accepting a caller-supplied UID.
+- **Approved Phase 05 M1 boundary:** local-only Room vehicle CRUD for VEH-001–VEH-004. Add a v2→v3 migration, UID-scoped `VehicleRepository`, domain validation and initial odometer history row; derive UID from active `AuthRepository`, not navigation. Extend account deletion by profile-FK cascade while preserving the Phase 04 recovery saga. No vehicle RTDB/Storage/Supabase route or sync. M1 does not implement documents, fuel, service, reminders, expenses or statistics. Detailed field/schema/navigation criteria are in [PHASE_05_VEHICLE_MANAGEMENT.md](PHASE_05_VEHICLE_MANAGEMENT.md).
 - Keep local-first data and zero-investment constraints. Do not add billing, paid dependencies, Cloud Functions, Cloud Storage, SMS, or Google Maps APIs.
 
 ## Proposed source boundaries
@@ -66,4 +67,4 @@ Phase 02 established the debug/release variants, `BuildConfig`, manifest/resourc
 
 ## Phase 03 integration boundaries and prerequisites
 
-Phase 04 is authorized only for USR-001–USR-012. Phase 05+ business features remain out of scope. Debug Firebase defaults to `demo-driveverse` emulators; release Firebase remains disabled until explicit local opt-in and a matching registration. No remote deployment is authorized. See `development/PROGRESS.md`, `development/ROADMAP.md`, and `deployment/PREREQUISITES.md`.
+Phase 04 is complete for USR-001–USR-012. Phase 05 remains IN PROGRESS; M1 VEH-001–VEH-004 passed on 2026-12-15. VEH-005–VEH-014 remain unauthorized. Debug Firebase defaults to demo emulators; release Firebase remains disabled until explicit local opt-in and matching registration. No remote deployment is authorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md).

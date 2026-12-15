@@ -71,3 +71,4 @@ temp/
 *.tmp
 *.swp
 *.bak
+.gradle-preflight/

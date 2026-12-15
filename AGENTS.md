@@ -17,8 +17,10 @@
 - Phase 01 covers documentation and repository foundation.
 - Phase 02 covers the Android application foundation and design system.
 - Phase 03 local integration foundation is complete as of 2026-12-11.
-- **Phase 04 is authorized** by the project owner for requirements USR-001 through USR-012 only: authentication, user profile and account management foundation.
-- Phase 04 does not authorize Phase 05+ business flows such as vehicle management, convoy operations, trip planning or tracking.
+- Phase 04 authentication and user management (USR-001–USR-012) is complete, with historical evidence preserved in the canonical progress and test records.
+- **Phase 05 M0 documentation is approved and M1 implementation is authorized only for VEH-001–VEH-004** (vehicle CRUD, car/motorcycle profiles, specifications, registration and insurance). VEH-005–VEH-014 and all later phases remain unauthorized until separately approved.
+- Phase 05 remains IN PROGRESS. M1 VEH-001–VEH-004 passed on 2026-12-15; see docs/testing/PHASE_05_M1_VERIFICATION.md. Do not begin M2–M4 without explicit owner authorization.
+- Phase 05 is local-first: Room is authoritative, Auth supplies UID, no vehicle RTDB path, Firebase Storage, Supabase vehicle integration, cloud backup/export or cross-device synchronization. Preserve the approved account-deletion recovery workflow and existing Firebase rules.
 - Local implementation and testing are authorized. Before any live deployment, confirm the exact Firebase and Supabase development project IDs, verify Spark/Free status, inspect existing resources, and pass the relevant security tests. Do not deploy when those checks cannot be evidenced.
 - Do not enable billing or perform destructive cloud changes. Do not push directly to `main`.
 - Do not request repeated approval for routine implementation decisions inside the authorized phase. Obtain project-owner approval for changes to approved business requirements or technology architecture.

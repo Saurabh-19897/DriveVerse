@@ -4,7 +4,7 @@
 
 - The project owner reports a manual live Firebase Realtime Database verification for Account A: the original device registration existed before sign-out, the exact old registration was absent after sign-out, Account A signed in again successfully, a new registration appeared with a different key, and the old registration remained absent. This was the expected per-user device-token data lifecycle; no registration key, token, UID or credential was provided or recorded here.
 - This manual observation closes the live FCM registration cleanup evidence for USR-009 and USR-012. The separate `FirebaseSignOutRegistrationAcceptanceTest` instrumentation harness was built but **not executed** and is not represented as passing.
-- No Firebase configuration, RTDB rules, Supabase resource, secret, IAM permission, billing setting or cloud deployment changed during this manual verification. Phase 04 is COMPLETE for USR-001–USR-012. Firebase remains Spark and Supabase remains Free; Phase 05 remains NOT STARTED and unauthorized.
+- No Firebase configuration, RTDB rules, Supabase resource, secret, IAM permission, billing setting or cloud deployment changed during this manual verification. Phase 04 is COMPLETE for USR-001–USR-012. Firebase remains Spark and Supabase remains Free; Phase 05 M0 is approved and M1 is authorized for VEH-001–VEH-004 only. Phase 05 remains IN PROGRESS with M1 verified locally on 2026-12-15; no Phase 05 cloud changes are authorized.
 
 ## Corrective function deployment and runtime evidence — 2026-12-14
 

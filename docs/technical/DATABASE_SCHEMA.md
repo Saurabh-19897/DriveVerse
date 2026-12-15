@@ -27,6 +27,23 @@ Room migration `1 -> 2` adds the following local-only tables. No Supabase profil
 
 The app scopes every account repository query/write to `AuthRepository.currentUser().uid`; no UI method accepts an owner UID. Emergency contacts and profile/settings are not synchronized, exported or placed in RTDB. The profile photo path references the existing private Supabase `profile-photos` bucket through the authenticated Edge Function only. Android contains no service-role key. Migration test source is in `android/app/src/androidTest/java/com/driveverse/app/UserAccountMigrationTest.kt`; execution status is tracked in `docs/development/PROGRESS.md`.
 
+## Phase 05 approved local vehicle schema (M1 only for VEH-001–VEH-004)
+
+This approved plan is not evidence of implementation. M1 adds Room v3 via a non-destructive 2→3 migration and retains the registered 1→2 migration. No Firebase RTDB/Supabase vehicle path, Firebase Storage, cross-device sync, backup, or export/restore is introduced.
+
+| Table | Required fields | Optional fields | Keys, validation and lifecycle |
+|---|---|---|---|
+| `vehicles` | `vehicle_id` opaque ID, `owner_uid`, `vehicle_type` (`CAR`/`MOTORCYCLE`), `nickname` 1–60 trimmed chars, `created_at_ms`, `updated_at_ms` | manufacturer/model/variant 1–80; year 1885–current local year; registration number ≤32 printable chars; fuel enum; engine cc 1–20,000; tank capacity >0 and ≤500 applicable units; purchase date; colour 1–40; car-only transmission enum; registration/expiry, insurance provider ≤100, policy number ≤64, insurance start/expiry | PK `vehicle_id`; unique `(owner_uid,vehicle_id)` for composite owner FK; index `(owner_uid,updated_at_ms)`; FK `owner_uid → user_profiles.owner_uid ON DELETE CASCADE`; nicknames deliberately non-unique. All profile fields except type/nickname are nullable. Date pairs cannot be reversed when both exist; expired dates are allowed. EV capacity/engine fields are not applicable. |
+| `odometer_readings` | opaque `reading_id`, `owner_uid`, `vehicle_id`, `reading_tenths_km` (0–99,999,999), `recorded_at_ms`, `source` (`INITIAL` in M1) | none in M1 | FK `(owner_uid,vehicle_id) → vehicles(owner_uid,vehicle_id) ON DELETE CASCADE`; indexes `(owner_uid,vehicle_id,recorded_at_ms,reading_id)`; unique initial-source constraint per vehicle; no duplicated odometer in `vehicles`. Initial vehicle plus reading insert is transactional. |
+
+Room DAO and repository operations always include active Auth UID, derive it internally, and never accept it from route/form input. Vehicle ID lookup is `owner_uid AND vehicle_id`; foreign keys and repository checks enforce owner consistency. Profile deletion in the existing account-deletion transaction cascades only that UID's vehicles/readings while the Phase 04 deletion job/receipt/recovery remains intact. Sign-out retains rows but exposes none until the same UID authenticates; another account's UI/cache must be cleared. Local vehicle data remains available offline in an authenticated session. Vehicle deletion cascades readings. Account deletion cleanup begins in M1 and is extended as later approved milestones add child records/files.
+
+The current odometer display is derived from the latest canonical reading; M1 adds only initial-value persistence and no full history UI. Validate input at domain and database boundaries. Measurements are stored as integer tenths of kilometres where appropriate to avoid binary precision drift; fuel/service/expense/document tables are not part of M1.
+
+## Vehicle security and configuration boundary
+
+No Firebase rule/configuration update is required: existing RTDB rules remain default-deny for business data. No Storage bucket or Supabase integration is used for vehicles/documents. Existing profile-photo private storage remains unrelated. Future local document files are app-private and unencrypted at the app layer by approval; sandboxing/OS protection has limits on rooted/compromised or unlocked devices, and flash deletion is not guaranteed physical erasure. Backup remains disabled. See [Phase 05 design](PHASE_05_VEHICLE_MANAGEMENT.md) for complete fields, lifecycle and later entities.
+
 ## Future business model (not implemented except Phase 04 account records above)
 
 | Entity | Candidate authority | Required fields/types | Owner/access | Validation and retention |

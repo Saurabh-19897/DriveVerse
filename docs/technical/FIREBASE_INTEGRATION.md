@@ -35,6 +35,10 @@ The local Google sign-in adapter obtains `default_web_client_id` from the Google
 
 The Android RTDB adapter provides connection state, server timestamps, own-token CRUD, own-token listener lifecycle, snapshot parsing and offline persistence. Rules tests cover unauthenticated access, valid own-token CRUD, cross-user access, malformed/stale/extra fields and locked trip paths.
 
+### Phase 05 vehicle configuration
+
+M1 vehicle data is stored only in Room. Firebase Auth supplies the signed-in UID; there is no Phase 05 RTDB path, Firebase Storage bucket, rule change, Firebase Console action or cloud sync requirement. Existing RTDB business-path denial must stay unchanged. Firebase is not a vehicle record authority.
+
 Run from `firebase/` after installing its dependencies:
 
 ```powershell

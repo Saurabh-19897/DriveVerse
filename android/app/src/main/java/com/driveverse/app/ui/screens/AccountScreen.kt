@@ -419,7 +419,7 @@ private fun SignedInAccountScreen(
             onDismissRequest = { showDeleteConfirmation = false },
             title = { Text("Delete this account?") },
             text = {
-                Text("This permanently deletes your Firebase identity, this device's profile and contacts, settings, private profile photo, and notification registration. You will be asked to reauthenticate. This cannot be undone.")
+                Text("This permanently deletes your Firebase identity, this device's profile and contacts, settings, vehicles and odometer readings, private profile photo, and notification registration. You will be asked to reauthenticate. This cannot be undone.")
             },
             confirmButton = {
                 TextButton(onClick = { showDeleteConfirmation = false; showReauthentication = true }) { Text("Continue") }

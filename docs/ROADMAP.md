@@ -24,7 +24,7 @@ When authorized: Firebase email/password and Google sign-in; security rules firs
 
 ## Phase 05 — Approved local-first features
 
-When authorized: local vehicle records, personal expenses, documents/photos, JSON export/import, QR invitations, and other approved features. Distinguish local-only records from shared trip state.
+Approved Phase 05 M0 is local-first vehicle management. M1 is authorized only for VEH-001–VEH-004 (multiple vehicle CRUD, car/motorcycle profiles, specifications, registration and insurance) using Room with Auth UID isolation. Later approved VEH requirements remain out of scope until separately authorized. Vehicle documents, if implemented in a later approved milestone, are app-private local files only. The existing private cloud buckets do not authorize a vehicle upload route. JSON export/import and QR invitations are not Phase 05 scope. See canonical [Phase 05 design](technical/PHASE_05_VEHICLE_MANAGEMENT.md).
 
 ## Phase 06 — Maps, notifications, and optional connectivity
 

@@ -2,6 +2,8 @@
 
 Planning inventory: one entry per feature (177). Complex interactions are for stationary use. The approved Android shell uses Home, Vehicles, Trips, Convoy, and Profile as its five bottom destinations; all other modules remain available through nested or contextual routes. Phase 02 previews must label any sample content as preview data.
 
+For M1, SCR-013–SCR-016 are concretized as Garage, Add vehicle, Edit vehicle, and Vehicle details. State contract: loading, empty, validation, signed-out, offline-local and recoverable storage-error states. Add/edit forms contain required type/nickname and optional M1 profile/registration/insurance fields with car/motorcycle/fuel applicability. No file picker, reminders, service, fuel log or statistics actions are available. Delete confirms the selected vehicle and its associated local initial odometer. Account change clears the prior owner's rendered state. See [Phase 05 M0 design](../technical/PHASE_05_VEHICLE_MANAGEMENT.md).
+
 | Screen ID | Feature/module | Purpose | Components | Actions | Navigation | Validation | Loading/error/empty states |
 |---|---|---|---|---|---|---|
 | SCR-001 | USR-001 · User Management | Splash screen and onboarding | Relevant list/form/map/detail; explicit sensitive permissions | Complete, back or cancel | Module destination → detail flow; return to parent | Ownership, role, consent, input | Loading, empty, offline, stale, quota/provider, accessible error |

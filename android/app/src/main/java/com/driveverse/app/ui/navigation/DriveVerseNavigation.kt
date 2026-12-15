@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -40,6 +41,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navOptions
 import com.driveverse.app.AppViewModel
 import com.driveverse.app.AccountViewModel
+import com.driveverse.app.VehicleViewModel
 import com.driveverse.app.ui.components.BottomDestination
 import com.driveverse.app.ui.components.DriveVerseScaffold
 import com.driveverse.app.ui.components.DriveVerseTopAppBar
@@ -51,9 +53,13 @@ import com.driveverse.app.ui.screens.OnboardingScreen
 import com.driveverse.app.ui.screens.SplashScreen
 import com.driveverse.app.ui.screens.TripsScreen
 import com.driveverse.app.ui.screens.VehiclesScreen
+import com.driveverse.app.ui.screens.VehicleDetailsScreen
+import com.driveverse.app.ui.screens.VehicleFormScreen
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
+import kotlinx.coroutines.launch
+import com.driveverse.app.core.domain.vehicle.VehicleResult
 
 sealed class DriveVerseDestination(val route: String) {
     data object Splash : DriveVerseDestination("splash")
@@ -63,6 +69,15 @@ sealed class DriveVerseDestination(val route: String) {
     data object Trips : DriveVerseDestination("trips")
     data object Convoy : DriveVerseDestination("convoy")
     data object Profile : DriveVerseDestination("profile")
+    data object VehicleAdd : DriveVerseDestination("vehicles/add")
+    data object VehicleDetails : DriveVerseDestination("vehicles/{vehicleId}") {
+        const val ARG_VEHICLE_ID = "vehicleId"
+        fun createRoute(vehicleId: String): String = "vehicles/${URLEncoder.encode(vehicleId, StandardCharsets.UTF_8.name())}"
+    }
+    data object VehicleEdit : DriveVerseDestination("vehicles/{vehicleId}/edit") {
+        const val ARG_VEHICLE_ID = "vehicleId"
+        fun createRoute(vehicleId: String): String = "vehicles/${URLEncoder.encode(vehicleId, StandardCharsets.UTF_8.name())}/edit"
+    }
     data object Module : DriveVerseDestination("module/{moduleId}") {
         const val ARG_MODULE_ID = "moduleId"
         fun createRoute(moduleId: String): String =
@@ -84,6 +99,7 @@ private val mainDestinations = listOf(
 fun DriveVerseApp(
     viewModel: AppViewModel,
     accountViewModel: AccountViewModel,
+    vehicleViewModel: VehicleViewModel,
     modifier: Modifier = Modifier,
     initialNotificationRoute: String? = null,
     onNotificationRouteConsumed: () -> Unit = {},
@@ -93,6 +109,13 @@ fun DriveVerseApp(
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val showBottomBar = (currentRoute != null && currentRoute in mainDestinations.map { it.key }) || currentRoute == DriveVerseDestination.Module.route
+    val showVehicleTopBar = currentRoute in setOf(
+        DriveVerseDestination.VehicleAdd.route,
+        DriveVerseDestination.VehicleDetails.route,
+        DriveVerseDestination.VehicleEdit.route,
+    )
+    val showTopBar = showBottomBar || showVehicleTopBar
+    val vehicleState by vehicleViewModel.state.collectAsState()
 
     LaunchedEffect(onboardingComplete) {
         if (onboardingComplete != null && currentRoute == DriveVerseDestination.Splash.route) {
@@ -118,7 +141,7 @@ fun DriveVerseApp(
     DriveVerseScaffold(
         modifier = modifier,
         topBar = {
-            if (showBottomBar) {
+            if (showTopBar) {
                 DriveVerseTopAppBar(
                     title = when (currentRoute) {
                         DriveVerseDestination.Home.route -> "DriveVerse"
@@ -126,9 +149,12 @@ fun DriveVerseApp(
                         DriveVerseDestination.Trips.route -> "Trips"
                         DriveVerseDestination.Convoy.route -> "Convoy"
                         DriveVerseDestination.Profile.route -> "Profile"
+                        DriveVerseDestination.VehicleAdd.route -> "Add vehicle"
+                        DriveVerseDestination.VehicleDetails.route -> "Vehicle details"
+                        DriveVerseDestination.VehicleEdit.route -> "Edit vehicle"
                         else -> "DriveVerse"
                     },
-                    canNavigateBack = currentRoute == DriveVerseDestination.Module.route,
+                    canNavigateBack = currentRoute == DriveVerseDestination.Module.route || showVehicleTopBar,
                     onBack = { navController.popBackStack() },
                 )
             }
@@ -159,9 +185,86 @@ fun DriveVerseApp(
                 })
             }
             composable(DriveVerseDestination.Home.route) {
-                HomeDashboardScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) })
+                HomeDashboardScreen(
+                    onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) },
+                    vehicleState = vehicleState,
+                    onOpenVehicles = { navController.navigateTopLevel(DriveVerseDestination.Vehicles.route) },
+                    onOpenVehicle = { navController.navigate(DriveVerseDestination.VehicleDetails.createRoute(it)) },
+                    onOpenProfile = { navController.navigateTopLevel(DriveVerseDestination.Profile.route) },
+                )
             }
-            composable(DriveVerseDestination.Vehicles.route) { VehiclesScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }
+            composable(DriveVerseDestination.Vehicles.route) {
+                VehiclesScreen(
+                    state = vehicleState,
+                    onAddVehicle = { navController.navigate(DriveVerseDestination.VehicleAdd.route) },
+                    onOpenVehicle = { navController.navigate(DriveVerseDestination.VehicleDetails.createRoute(it)) },
+                    onOpenProfile = { navController.navigateTopLevel(DriveVerseDestination.Profile.route) },
+                    onRetry = vehicleViewModel::reload,
+                )
+            }
+            composable(DriveVerseDestination.VehicleAdd.route) {
+                val scope = rememberCoroutineScope()
+                VehicleFormScreen(
+                    editingVehicle = null,
+                    editing = false,
+                    loading = vehicleState.loading,
+                    signedIn = vehicleState.signedIn,
+                    busy = vehicleState.busy,
+                    errorMessage = vehicleState.errorMessage,
+                    fieldErrors = vehicleState.fieldErrors,
+                    onSave = { draft -> scope.launch {
+                        val result = vehicleViewModel.createVehicle(draft)
+                        if (result is VehicleResult.Success) {
+                            vehicleViewModel.selectVehicle(result.value.vehicleId)
+                            navController.navigate(DriveVerseDestination.VehicleDetails.createRoute(result.value.vehicleId)) {
+                                popUpTo(DriveVerseDestination.VehicleAdd.route) { inclusive = true }
+                            }
+                        }
+                    } },
+                    onCancel = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = DriveVerseDestination.VehicleDetails.route,
+                arguments = listOf(navArgument(DriveVerseDestination.VehicleDetails.ARG_VEHICLE_ID) { type = NavType.StringType }),
+            ) { entry ->
+                val vehicleId = entry.arguments?.getString(DriveVerseDestination.VehicleDetails.ARG_VEHICLE_ID).orEmpty()
+                LaunchedEffect(vehicleId) { vehicleViewModel.selectVehicle(vehicleId) }
+                val scope = rememberCoroutineScope()
+                VehicleDetailsScreen(
+                    vehicle = vehicleState.vehicles.firstOrNull { it.vehicleId == vehicleId },
+                    signedIn = vehicleState.signedIn,
+                    loading = vehicleState.loading,
+                    errorMessage = vehicleState.errorMessage,
+                    busy = vehicleState.busy,
+                    onEdit = { navController.navigate(DriveVerseDestination.VehicleEdit.createRoute(vehicleId)) },
+                    onDelete = { scope.launch {
+                        if (vehicleViewModel.deleteVehicle(vehicleId) is VehicleResult.Success) navController.popBackStack()
+                    } },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = DriveVerseDestination.VehicleEdit.route,
+                arguments = listOf(navArgument(DriveVerseDestination.VehicleEdit.ARG_VEHICLE_ID) { type = NavType.StringType }),
+            ) { entry ->
+                val vehicleId = entry.arguments?.getString(DriveVerseDestination.VehicleEdit.ARG_VEHICLE_ID).orEmpty()
+                LaunchedEffect(vehicleId) { vehicleViewModel.selectVehicle(vehicleId) }
+                val scope = rememberCoroutineScope()
+                VehicleFormScreen(
+                    editingVehicle = vehicleState.vehicles.firstOrNull { it.vehicleId == vehicleId },
+                    editing = true,
+                    loading = vehicleState.loading,
+                    signedIn = vehicleState.signedIn,
+                    busy = vehicleState.busy,
+                    errorMessage = vehicleState.errorMessage,
+                    fieldErrors = vehicleState.fieldErrors,
+                    onSave = { draft -> scope.launch {
+                        if (vehicleViewModel.updateVehicle(vehicleId, draft) is VehicleResult.Success) navController.popBackStack()
+                    } },
+                    onCancel = { navController.popBackStack() },
+                )
+            }
             composable(DriveVerseDestination.Trips.route) { TripsScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }
             composable(DriveVerseDestination.Convoy.route) { ConvoyScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }
             composable(DriveVerseDestination.Profile.route) {

@@ -5,6 +5,7 @@ import com.driveverse.app.core.data.auth.SupabaseRoleClaimProvisioner
 import com.driveverse.app.core.data.auth.AndroidGoogleCredentialProvider
 import com.driveverse.app.core.data.auth.GoogleCredentialProvider
 import com.driveverse.app.core.data.account.RoomUserAccountRepository
+import com.driveverse.app.core.data.vehicle.RoomVehicleRepository
 import com.driveverse.app.core.data.account.AccountDeletionConfirmationJournal
 import com.driveverse.app.core.data.account.SharedPreferencesAccountDeletionConfirmationJournal
 import com.driveverse.app.core.data.notifications.FirebaseDeviceTokenRepository
@@ -16,6 +17,7 @@ import com.driveverse.app.core.domain.auth.AuthRepository
 import com.driveverse.app.core.domain.auth.GoogleIdTokenSource
 import com.driveverse.app.core.domain.auth.SupabaseIdentityClaimProvisioner
 import com.driveverse.app.core.domain.account.UserAccountRepository
+import com.driveverse.app.core.domain.vehicle.VehicleRepository
 import com.driveverse.app.core.domain.routing.MapConfigurationProvider
 import com.driveverse.app.core.domain.routing.PlaceRepository
 import com.driveverse.app.core.domain.routing.RouteRepository
@@ -41,6 +43,7 @@ abstract class IntegrationBindings {
     @Binds abstract fun bindGoogleCredentialProvider(implementation: AndroidGoogleCredentialProvider): GoogleCredentialProvider
     @Binds abstract fun bindRoleClaimProvisioner(implementation: SupabaseRoleClaimProvisioner): SupabaseIdentityClaimProvisioner
     @Binds abstract fun bindUserAccountRepository(implementation: RoomUserAccountRepository): UserAccountRepository
+    @Binds abstract fun bindVehicleRepository(implementation: RoomVehicleRepository): VehicleRepository
     @Binds abstract fun bindAccountDeletionConfirmationJournal(
         implementation: SharedPreferencesAccountDeletionConfirmationJournal,
     ): AccountDeletionConfirmationJournal
