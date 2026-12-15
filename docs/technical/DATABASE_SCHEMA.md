@@ -1,5 +1,7 @@
 # Data Model and Phase 03–04 Infrastructure Schema
 
+Phase 05 M4 retains Room v5. Statistics and history are calculated from owner-scoped source rows in a transaction. No aggregate tables or migration are added.
+
 Hosted Supabase project `ncxjwirolzxdegvbywxv` is active, but the reviewed Phase 04 migrations are not deployed. Business paths below remain conceptual; do not enable them until membership/leader authorization and emulator tests are implemented.
 
 ## Implemented local infrastructure paths

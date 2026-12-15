@@ -1,6 +1,8 @@
 # Master Feature Catalogue
 
-**Status:** Approved scope baseline for 177 stable Feature IDs. Phase 04 evidence remains as recorded. Phase 05 M1 and M2 requirements VEH-001–VEH-008 are PASS on 2026-12-15. VEH-009–VEH-013 PASS under M3 authorization. VEH-014 remains NOT STARTED and unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md).
+Phase 05 is **COMPLETE**. M1–M3 passed for VEH-001–VEH-013. M4 is **GO** and VEH-014 is **PASS**. Final Phase 05 decision is **GO**. See [M4 verification](../testing/PHASE_05_M4_VERIFICATION.md) and [final acceptance](../testing/PHASE_05_FINAL_ACCEPTANCE.md).
+
+**Historical baseline:** Approved scope baseline for 177 stable Feature IDs. Phase 04 evidence remains as recorded. Phase 05 M1 and M2 requirements VEH-001–VEH-008 are PASS on 2026-12-15. VEH-009–VEH-013 PASS under M3 authorization. At that earlier gate, VEH-014 was NOT STARTED and unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md).
 
 | Feature ID | Module | Feature | Planned phase | Status | Acceptance criteria |
 |---|---|---|---:|---|---|
@@ -29,7 +31,7 @@
 | VEH-011 | Vehicle Management | Insurance renewal reminders | 5 — Vehicle management | PASS | Show upcoming, due and overdue for user-entered insurance expiry. Reschedule changes and cancel removed dates; use generic best-effort local notifications. |
 | VEH-012 | Vehicle Management | PUC expiry reminders | 5 — Vehicle management | PASS | Keep PUC optional, validate issue/expiry order and show expiry states. Reschedule changes and cancel removed dates using the same local notification policy. |
 | VEH-013 | Vehicle Management | Maintenance expenses | 5 — Vehicle management | PASS | Create, edit and delete positive exact-currency expenses. Group totals by ISO currency. Maintain one authoritative linked expense and preserve it when its service is deleted. |
-| VEH-014 | Vehicle Management | Vehicle history and statistics | 5 — Vehicle management | NOT STARTED | Later scope: derive from authoritative records; compatible units only, separate currency totals, valid odometer baselines, distinguish purchases from estimated consumption, round after aggregation and show insufficient data instead of fabricated zeros. |
+| VEH-014 | Vehicle Management | Vehicle history and statistics | 5 — Vehicle management | PASS | Derived owner-scoped statistics and current record history. See [M4](../testing/PHASE_05_M4_VERIFICATION.md). |
 | TRP-001 | Trip Planning | Solo and group trips | 6 — Trip planning and maps | NOT STARTED | Given valid inputs and required consent, when the user completes solo and group trips, then the result is saved or shown only to authorized users and failures are reported without losing unrelated local data. |
 | TRP-002 | Trip Planning | Source and destination | 6 — Trip planning and maps | NOT STARTED | Given valid inputs and required consent, when the user completes source and destination, then the result is saved or shown only to authorized users and failures are reported without losing unrelated local data. |
 | TRP-003 | Trip Planning | Multiple waypoints | 6 — Trip planning and maps | NOT STARTED | Given valid inputs and required consent, when the user completes multiple waypoints, then the result is saved or shown only to authorized users and failures are reported without losing unrelated local data. |

@@ -1,5 +1,7 @@
 # Access Control
 
+Phase 05 M4 uses the authenticated UID for each snapshot and rechecks the session before publishing it. Record navigation revalidates ownership in the destination repository.
+
 Enforce at the database/service boundary; UI visibility is not authorization.
 
 | Resource/action | Regular user | Vehicle owner | Trip member | Trip leader | Unauthenticated |

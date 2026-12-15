@@ -236,7 +236,12 @@ class RoomVehicleRepository @Inject constructor(
         latestOdometerTenthsKm?.let { BigDecimal.valueOf(it, 1) },
     )
 
-    private fun VehicleEntity.toDomain(odometerKm: BigDecimal?): VehicleProfile = VehicleProfile(
+    private companion object {
+        const val INITIAL_SOURCE = "INITIAL"
+    }
+}
+
+internal fun VehicleEntity.toDomain(odometerKm: BigDecimal?): VehicleProfile = VehicleProfile(
         vehicleId = vehicleId,
         vehicleType = VehicleType.valueOf(vehicleType),
         nickname = nickname,
@@ -262,8 +267,3 @@ class RoomVehicleRepository @Inject constructor(
         pucIssueDate = pucIssueDate?.let(LocalDate::parse),
         pucExpiryDate = pucExpiryDate?.let(LocalDate::parse),
     )
-
-    private companion object {
-        const val INITIAL_SOURCE = "INITIAL"
-    }
-}

@@ -1,5 +1,7 @@
 # Android Architecture Blueprint
 
+Phase 05 M4 adds an owner-scoped Room snapshot repository, a history ViewModel and an accessible Compose dashboard. The dashboard observes source invalidations and opens existing record sections.
+
 **Status:** Phase 02 Android foundation is present. Phase 03 Firebase/Supabase/map/provider adapters and local configuration are implemented; Android unit tests, lint and debug assembly passed. Supabase SQL and live-service checks remain pending; no live cloud resources are deployed.
 
 ## Baseline

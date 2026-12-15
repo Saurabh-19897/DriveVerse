@@ -1,5 +1,7 @@
 # User Stories and Acceptance Criteria
 
+Phase 05 is **COMPLETE**. M1–M3 passed for VEH-001–VEH-013. M4 is **GO** and VEH-014 is **PASS**. Final Phase 05 decision is **GO**. See [M4 verification](../testing/PHASE_05_M4_VERIFICATION.md) and [final acceptance](../testing/PHASE_05_FINAL_ACCEPTANCE.md).
+
 Stories are requirements only, not implemented functionality. Each has a negative path.
 
 ## USR-001 — Splash screen and onboarding

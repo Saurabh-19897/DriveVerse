@@ -9,6 +9,8 @@ import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileInputStream;
+import java.io.IOException;
 
 /** Test APK only. Uses framework classes so the provider can start independently. */
 public final class SyntheticVehicleDocumentProvider extends ContentProvider {
@@ -40,6 +42,35 @@ public final class SyntheticVehicleDocumentProvider extends ContentProvider {
         File file = fixture(uri);
         int flags;
         if ("r".equals(mode)) {
+            if ("1".equals(uri.getQueryParameter("slow"))) {
+                try {
+                    ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
+                    new Thread(() -> {
+                        try (FileInputStream input = new FileInputStream(file);
+                             ParcelFileDescriptor.AutoCloseOutputStream output = new ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])) {
+                            byte[] buffer = new byte[8192];
+                            int remaining = 32768;
+                            while (remaining > 0) {
+                                int count = input.read(buffer, 0, Math.min(buffer.length, remaining));
+                                if (count < 0) return;
+                                output.write(buffer, 0, count);
+                                remaining -= count;
+                            }
+                            output.flush();
+                            Thread.sleep(120000);
+                            int count;
+                            while ((count = input.read(buffer)) >= 0) output.write(buffer, 0, count);
+                        } catch (IOException ignored) {
+                            // The test may stop the importing process.
+                        } catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                        }
+                    }, "synthetic-slow-document").start();
+                    return pipe[0];
+                } catch (IOException failure) {
+                    throw new FileNotFoundException("Unable to open test pipe");
+                }
+            }
             flags = ParcelFileDescriptor.MODE_READ_ONLY;
         } else if ("w".equals(mode)) {
             File parent = file.getParentFile();

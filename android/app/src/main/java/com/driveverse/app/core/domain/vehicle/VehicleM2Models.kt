@@ -28,8 +28,11 @@ data class Economy(val type: FuelType, val unit: FuelUnit, val distanceKm: BigDe
     val value: BigDecimal get() = distanceKm.divide(quantity, 1, RoundingMode.HALF_UP)
 }
 
+data class MileageInterval(val economy: Economy, val endTime: Long, val purchases: List<FuelLog>)
+
 object VehicleM2Rules {
     const val MAX_READING_TENTHS = 99_999_999L
+    private val currencyCodes by lazy { Currency.getAvailableCurrencies().map { it.currencyCode }.toSet() - setOf("XXX", "XTS") }
     fun scaled(value: BigDecimal, scale: Int): Long? = try {
         if (value.precision() > 32 || value.scale() !in -20..32) null
         else value.movePointRight(scale).setScale(0, RoundingMode.UNNECESSARY).longValueExact()
@@ -38,6 +41,7 @@ object VehicleM2Rules {
     fun reading(value: BigDecimal): Long? = scaled(value, 1)?.takeIf { it in 0..MAX_READING_TENTHS }
     fun currency(code: String): Currency? = try {
         Currency.getInstance(code.uppercase(Locale.ROOT)).takeIf {
+            code in currencyCodes &&
             code == it.currencyCode && it.defaultFractionDigits in 0..3 && it.currencyCode != "XXX"
         }
     } catch (_: IllegalArgumentException) { null }
@@ -73,10 +77,14 @@ object VehicleM2Rules {
 
 /** Derived from chronological source logs. A broken interval starts a new baseline. */
 object MileageCalculator {
-    fun intervals(logs: List<FuelLog>): List<Economy> {
-        val result = mutableListOf<Economy>()
+    fun intervals(logs: List<FuelLog>): List<Economy> = detailedIntervals(logs).map { it.economy }
+
+    /** Purchases after the starting fill through the ending fill belong to the interval. */
+    fun detailedIntervals(logs: List<FuelLog>): List<MileageInterval> {
+        val result = mutableListOf<MileageInterval>()
         var start: FuelLog? = null
         var quantity = BigDecimal.ZERO
+        val purchases = mutableListOf<FuelLog>()
         var lastReading: BigDecimal? = null
         var previousTime: Long? = null
         val duplicateTimes = logs.groupingBy { it.time }.eachCount().filterValues { it > 1 }.keys
@@ -84,6 +92,7 @@ object MileageCalculator {
             if (log.time in duplicateTimes) {
                 start = null
                 quantity = BigDecimal.ZERO
+                purchases.clear()
                 lastReading = null
                 previousTime = log.time
                 continue
@@ -97,19 +106,22 @@ object MileageCalculator {
             if (broken) {
                 start = null
                 quantity = BigDecimal.ZERO
+                purchases.clear()
                 lastReading = null
             }
             val active = start
             if (active != null) {
                 quantity = quantity.add(log.quantity)
+                purchases += log
                 if (log.full) {
                     val from = active.odometer
                     if (from != null && reading != null && reading > from && quantity.signum() > 0 &&
                         log.type != FuelType.OTHER && log.type != FuelType.ELECTRIC) {
-                        result += Economy(log.type, log.unit, reading.subtract(from), quantity)
+                        result += MileageInterval(Economy(log.type, log.unit, reading.subtract(from), quantity), log.time, purchases.toList())
                     }
                     start = null
                     quantity = BigDecimal.ZERO
+                    purchases.clear()
                     lastReading = null
                 } else if (reading != null) lastReading = reading
             }

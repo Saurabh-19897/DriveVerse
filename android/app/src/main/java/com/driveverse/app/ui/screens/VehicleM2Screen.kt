@@ -44,7 +44,7 @@ private fun M2Error.message() = when (this) {
 }
 
 @Composable
-fun VehicleM2Screen(vehicleId: String, section: String, viewModel: VehicleM2ViewModel) {
+fun VehicleM2Screen(vehicleId: String, section: String, viewModel: VehicleM2ViewModel, recordId: String? = null) {
     val data by viewModel.data.collectAsState()
     val busy by viewModel.busy.collectAsState()
     DisposableEffect(vehicleId) {
@@ -72,6 +72,7 @@ fun VehicleM2Screen(vehicleId: String, section: String, viewModel: VehicleM2View
             Text(current.vehicle.nickname, style = MaterialTheme.typography.titleMedium)
             Text("Saved on this device · available offline while signed in.", style = MaterialTheme.typography.bodySmall)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (recordId != null) FocusedM2Record(current, section, recordId, viewModel)
             when (section) {
                 "documents" -> DocumentsContent(current, busy, viewModel, report)
                 "fuel" -> FuelContent(current, busy, onSave = { id, draft ->
@@ -84,6 +85,37 @@ fun VehicleM2Screen(vehicleId: String, section: String, viewModel: VehicleM2View
             }
         }
     }
+}
+
+@Composable
+private fun FocusedM2Record(data: VehicleM2Data, section: String, id: String, vm: VehicleM2ViewModel) {
+    var preview by remember(id) { mutableStateOf(false) }
+    val document = data.documents.firstOrNull { section == "documents" && it.id == id && !it.deleting }
+    val fuel = data.fuel.firstOrNull { section == "fuel" && it.id == id }
+    val reading = data.readings.firstOrNull { section == "odometer" && it.id == id }
+    RecordCard("Selected record") {
+        when {
+            document != null -> {
+                Text("${document.category.title} · ${document.name}")
+                Text("${document.mime} · ${document.size} bytes")
+                TextButton(onClick = { preview = true }) { Text("View document") }
+            }
+            fuel != null -> {
+                Text("Fuel log · ${dateText(fuel.time)}")
+                Text("${fuel.type.name} · ${fuel.quantity} ${fuel.unit.title}")
+                Text("${fuel.currency} ${currencyText(fuel.costMinor, fuel.currency)}")
+                fuel.odometer?.let { Text("$it km") }
+                fuel.station?.let { Text(it) }
+                fuel.notes?.let { Text(it) }
+            }
+            reading != null -> {
+                Text("${reading.km} km · ${dateText(reading.time)}")
+                Text(reading.source.lowercase())
+            }
+            else -> Text("This record is unavailable.")
+        }
+    }
+    if (preview && document != null) DocumentPreview(data.vehicle.vehicleId, document.id, vm) { preview = false }
 }
 
 @Composable

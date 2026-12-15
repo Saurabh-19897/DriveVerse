@@ -21,7 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun VehicleMaintenanceScreen(vehicle: String, section: String, vm: VehicleMaintenanceViewModel, editVehicle: () -> Unit) {
+fun VehicleMaintenanceScreen(vehicle: String, section: String, vm: VehicleMaintenanceViewModel, recordId: String? = null, editVehicle: () -> Unit) {
     val data by vm.data.collectAsState()
     val busy by vm.busy.collectAsState()
     val loading by vm.loading.collectAsState()
@@ -36,8 +36,8 @@ fun VehicleMaintenanceScreen(vehicle: String, section: String, vm: VehicleMainte
         return
     }
     key(vehicle, section) {
-        var page by rememberSaveable { mutableStateOf("") }
-        var selected by rememberSaveable { mutableStateOf<String?>(null) }
+        var page by rememberSaveable { mutableStateOf(if (section == "services" && recordId != null) "detail" else "") }
+        var selected by rememberSaveable { mutableStateOf(recordId) }
         var deleting by rememberSaveable { mutableStateOf<String?>(null) }
         var error by remember { mutableStateOf<String?>(null) }
         val scope = rememberCoroutineScope()
@@ -59,6 +59,26 @@ fun VehicleMaintenanceScreen(vehicle: String, section: String, vm: VehicleMainte
             Text("Saved on this device · available offline while signed in", style = MaterialTheme.typography.bodySmall)
             if (online == false) Text("Offline · local changes remain available", color = MaterialTheme.colorScheme.onSurfaceVariant)
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (recordId != null && page.isEmpty() && section != "services") {
+                MaintenanceCard("Selected record") {
+                    val expense = current.expenses.firstOrNull { section == "expenses" && it.id == recordId }
+                    val reminder = current.reminders.firstOrNull { section == "reminders" && it.id == recordId }
+                    when {
+                        expense != null -> {
+                            Text("${expense.draft.date} · ${expense.draft.category.title}")
+                            Text("${expense.draft.money.currency} ${expense.draft.money.amount.toPlainString()}")
+                            Text(expense.draft.description)
+                            TextButton(onClick = { selected = expense.id; page = "expense" }) { Text("Edit expense") }
+                        }
+                        reminder != null -> {
+                            Text("${reminder.category?.title ?: reminder.kind.name} · ${reminder.status.name}")
+                            reminder.date?.let { Text("Due date $it") }
+                            reminder.odometer?.let { Text("Threshold $it km") }
+                        }
+                        else -> Text("This record is unavailable.")
+                    }
+                }
+            }
             when {
                 page == "service" -> {
                     val record = current.services.firstOrNull { it.id == selected }

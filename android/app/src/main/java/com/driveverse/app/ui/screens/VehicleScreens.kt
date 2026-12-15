@@ -132,6 +132,7 @@ fun VehicleDetailsScreen(
     onOpenServices: () -> Unit = {},
     onOpenReminders: () -> Unit = {},
     onOpenExpenses: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
 ) {
     var confirmDelete by rememberSaveable(vehicle?.vehicleId) { mutableStateOf(false) }
     if (loading) {
@@ -154,6 +155,7 @@ fun VehicleDetailsScreen(
         Text("${vehicle.vehicleType.label} · saved on this device", color = MaterialTheme.colorScheme.onSurfaceVariant)
         errorMessage?.let { ErrorState("Change not saved", it) }
         PrimaryButton("Edit vehicle", onEdit, Modifier.fillMaxWidth().testTag("vehicle-edit"), enabled = !busy)
+        OutlinedButton(onClick = onOpenHistory, modifier = Modifier.fillMaxWidth()) { Text("History and statistics") }
         OutlinedButton(onClick = onOpenDocuments, modifier = Modifier.fillMaxWidth()) { Text("Vehicle documents") }
         OutlinedButton(onClick = onOpenFuel, modifier = Modifier.fillMaxWidth()) { Text("Fuel log and mileage") }
         OutlinedButton(onClick = onOpenOdometer, modifier = Modifier.fillMaxWidth()) { Text("Odometer history") }

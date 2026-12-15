@@ -1,5 +1,20 @@
 # Requirements Traceability Matrix
 
+Phase 05 closure passed on 2026-12-15. Integrated authenticated ownership, offline persistence and deletion recovery passed on the Samsung. The ten hosted exclusions remain NOT APPLICABLE.
+
+Current Phase 05 acceptance is GO. VEH-014 is PASS. The ten hosted procedures are individually NOT APPLICABLE for Phase 05 with owner approval. See [M4 verification](PHASE_05_M4_VERIFICATION.md) for procedure mappings and [final acceptance](PHASE_05_FINAL_ACCEPTANCE.md).
+
+## Phase 05 integrated closure
+
+| Cases | Requirements | Result |
+|---|---|---|
+| P05-CLOSE-01 | Authenticated UID and Phase 04 email verification | PASS on the Auth Emulator |
+| P05-CLOSE-02 | VEH-001–VEH-014, owner isolation and reminder lifecycle | PASS on Samsung |
+| P05-CLOSE-03 | Local persistence, documents and statistics | PASS offline on Samsung |
+| P05-CLOSE-04–05 | Account deletion, durable recovery and owner preservation | PASS on Samsung after application restart |
+
+The [test cases](TEST_CASES.md) identify the executable methods. The [final report](PHASE_05_FINAL_ACCEPTANCE.md) records the fresh regression counts.
+
 **Document coverage: 177/177 features** map to a BR, story, technical requirement key, two test cases, phase and acceptance criteria. TECH keys are planning placeholders. Coverage is documentation coverage, not evidence of implementation or test execution.
 
 Phase 03 infrastructure verification is tracked separately from the 177 business features:
@@ -14,7 +29,7 @@ Phase 03 infrastructure verification is tracked separately from the 177 business
 
 ## Phase 05 M3 acceptance status — 2026-12-15
 
-M3 **GO** for VEH-009–VEH-013. Phase 05 remains IN PROGRESS and M4 is unauthorized. See [M3 verification](PHASE_05_M3_VERIFICATION.md) for executed evidence and limits.
+Historical M3 **GO** for VEH-009–VEH-013. Phase 05 remains IN PROGRESS and M4 is unauthorized. See [M3 verification](PHASE_05_M3_VERIFICATION.md) for executed evidence and limits.
 
 | Requirement | Acceptance status | Evidence |
 |---|---|---|
@@ -35,7 +50,7 @@ M3 **GO** for VEH-009–VEH-013. Phase 05 remains IN PROGRESS and M4 is unauthor
 
 ## Phase 05 M1 implementation status — 2026-12-15
 
-M1 and M2 **GO** on 2026-12-15: VEH-001–VEH-008 **PASS**. Phase 05 remains IN PROGRESS. VEH-009–VEH-013 PASS under M3 authorization. VEH-014 remains NOT STARTED and unauthorized. [M1 verification](PHASE_05_M1_VERIFICATION.md) and [M2 verification](PHASE_05_M2_VERIFICATION.md) record execution evidence and limitations.
+M1 and M2 **GO** on 2026-12-15: VEH-001–VEH-008 **PASS**. Phase 05 remains IN PROGRESS. VEH-009–VEH-013 PASS under M3 authorization. At that earlier gate, VEH-014 was NOT STARTED and unauthorized. [M1 verification](PHASE_05_M1_VERIFICATION.md) and [M2 verification](PHASE_05_M2_VERIFICATION.md) record execution evidence and limitations.
 
 | Requirement | Acceptance status | Evidence |
 |---|---|---|

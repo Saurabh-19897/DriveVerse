@@ -4,7 +4,7 @@ DriveVerse is a native Android road-trip companion built with Kotlin, Jetpack Co
 
 ## Current phase
 
-Phase 03 integration foundations are **COMPLETE as of 2026-12-11**. Phase 04 is **COMPLETE as of 2026-12-14** for USR-001–USR-012. Phase 05 remains **IN PROGRESS**. M1 and M2 VEH-001–VEH-008 passed on 2026-12-15. M3 passed for VEH-009–VEH-013 on 2026-12-15. VEH-014 requires separate authorization. See [M1 verification](docs/testing/PHASE_05_M1_VERIFICATION.md), [M2 verification](docs/testing/PHASE_05_M2_VERIFICATION.md), [M3 verification](docs/testing/PHASE_05_M3_VERIFICATION.md) and [progress](docs/development/PROGRESS.md). Firebase remains Spark and Supabase Free.
+Phase 03 and Phase 04 are COMPLETE. Phase 05 is **COMPLETE**. M1–M3 passed for VEH-001–VEH-013. M4 is **GO**. Final Phase 05 acceptance is **GO**. See [M4 verification](docs/testing/PHASE_05_M4_VERIFICATION.md) and [final acceptance](docs/testing/PHASE_05_FINAL_ACCEPTANCE.md). Firebase remains Spark and Supabase Free.
 
 The existing private Supabase buckets are infrastructure for separately approved existing functions. Vehicle documents have no upload path: Phase 05 uses Room and, for M2 documents, app-private local files only. No Firebase Storage or Supabase vehicle/document upload, cloud backup, export/restore, or cross-device vehicle sync is approved. See [Phase 05 design](docs/technical/PHASE_05_VEHICLE_MANAGEMENT.md).
 

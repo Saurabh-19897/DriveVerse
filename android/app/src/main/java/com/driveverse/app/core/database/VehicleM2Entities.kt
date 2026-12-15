@@ -95,6 +95,9 @@ interface VehicleM2Dao {
     @Query("SELECT * FROM vehicle_documents WHERE owner_uid = :uid AND vehicle_id = :vehicleId ORDER BY created_at_ms DESC, document_id")
     fun observeDocuments(uid: String, vehicleId: String): Flow<List<VehicleDocumentEntity>>
 
+    @Query("SELECT * FROM vehicle_documents WHERE owner_uid = :uid AND vehicle_id = :vehicleId ORDER BY created_at_ms, document_id")
+    suspend fun documents(uid: String, vehicleId: String): List<VehicleDocumentEntity>
+
     @Query("SELECT * FROM vehicle_documents WHERE owner_uid = :uid AND vehicle_id = :vehicleId AND document_id = :id LIMIT 1")
     suspend fun document(uid: String, vehicleId: String, id: String): VehicleDocumentEntity?
 

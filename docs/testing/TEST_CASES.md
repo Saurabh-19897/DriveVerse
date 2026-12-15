@@ -1,5 +1,23 @@
 # Functional and Negative Test Cases
 
+## Phase 05 integrated closure checks
+
+The five checks in IntegratedVehicleAcceptanceTest passed on the isolated Samsung package against the demo Auth Emulator on 2026-12-15. Each method ran in a separate instrumentation process.
+
+| Case | Method | Expected result |
+|---|---|---|
+| P05-CLOSE-01 | registerAndVerify | Two distinct Firebase identities register and verify email. |
+| P05-CLOSE-02 | ownershipAndSwitching | Sign-out clears access and cancels reminders, B cannot access A data, and A's records and eligible scheduling return. |
+| P05-CLOSE-03 | offlineSession | The restored Firebase session opens local documents and statistics and supports local CRUD without a default network. |
+| P05-CLOSE-04 | deleteWithInterruptedCleanup | Reauthentication and identity deletion succeed, and a controlled interruption leaves durable recovery state. |
+| P05-CLOSE-05 | recoverAndPreserveOtherOwner | MainActivity startup resumes cleanup, repeated recovery is safe, B remains intact and no deleted-owner reminder is delivered. |
+
+See [final acceptance](PHASE_05_FINAL_ACCEPTANCE.md) for execution counts and limitations.
+
+Phase 05 closure passed on 2026-12-15. The integrated Samsung Auth Emulator workflow passed all five phases. See [final acceptance](PHASE_05_FINAL_ACCEPTANCE.md) for fresh regression counts and historical limits.
+
+Current Phase 05 execution and the ten owner-approved hosted NOT APPLICABLE dispositions are recorded in [M4 verification](PHASE_05_M4_VERIFICATION.md). Historical NOT RUN entries remain as recorded.
+
 ## Phase 05 M2 executable coverage
 
 The M2 implementation adds JVM tests in `VehicleM2RulesTest`, Room and document lifecycle tests in `VehicleM2RepositoryTest`, and Compose tests in `VehicleM2ScreensTest`. The Room suite covers the v3→v4 migration, owner isolation, file reconciliation, exact size boundaries, missing files, foreign-key rollback, fuel/odometer relationships and confirmed disposable-account cleanup. The existing migration suite exercises the historical chain. The Samsung also passed picker, offline CRUD, restart and local Auth emulator lifecycle checks. See [M2 verification](PHASE_05_M2_VERIFICATION.md) for execution results and limits. Catalogue procedures retain their own execution status.

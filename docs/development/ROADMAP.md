@@ -1,6 +1,6 @@
 # Dependency-Aware Development Roadmap
 
-Implementation is authorized one phase at a time by this roadmap and explicit project-owner instructions. Phase 03 local integration and Phase 04 USR-001–USR-012 are complete. Phase 05 M0 is approved and M1 and M2 passed. M3 passed for VEH-009–VEH-013 on 2026-12-15. VEH-014 and later business functionality remain unauthorized. Security, privacy, offline support and tests are gates throughout.
+Implementation is authorized one phase at a time. Phase 05 is **COMPLETE**. M1–M3 passed for VEH-001–VEH-013. M4 is **GO** and VEH-014 is **PASS**. Final Phase 05 decision is **GO**. See [M4 verification](../testing/PHASE_05_M4_VERIFICATION.md) and [final acceptance](../testing/PHASE_05_FINAL_ACCEPTANCE.md). Phase 06 requires separate owner authorization.
 
 ## Phase 01 — Documentation and repository foundation
 
@@ -50,13 +50,11 @@ Implementation is authorized one phase at a time by this roadmap and explicit pr
 - **Not in scope:** Vehicle cloud paths, Firebase Storage, Supabase vehicle uploads, cross-device synchronization, cloud backup/export, service/reminder/expense/statistics behavior, or any VEH-009–VEH-014 implementation.
 - **Entry criteria:** M0 decisions approved; Phase 04 complete; no unresolved product decision blocking VEH-001–VEH-004; preserve existing user/device test data.
 - **Exit criteria:** VEH-001–VEH-004 evidence; populated v2→v3 migration preserves Phase 04 data; transactional initial odometer; owner-scoped CRUD; sign-out/account-switch isolation; target-account deletion cascade and existing deletion recovery; tests/build/lint results recorded. No PASS without evidence.
-- **Status (2026-12-15): IN PROGRESS; M1, M2 and M3 GO.** VEH-001–VEH-008 passed their scoped verification gates. M2 passed 46 JVM tests, 33 selected device tests, 5 temporary device checks and 6 Firebase Emulator assertions. Build and lint passed. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md). VEH-009–VEH-013 PASS under M3 authorization. VEH-014 remains NOT STARTED and unauthorized.
-
-### M3 verification closure — 2026-12-15
-
-M3 **GO** for VEH-009–VEH-013. The final scoped automated checks passed 113/113, with device notification, lifecycle, offline and account-isolation evidence. Build and lint passed. See [M3 verification](../testing/PHASE_05_M3_VERIFICATION.md) for limitations and historical exclusions. M4 remains unauthorized.
+- **Status (2026-12-15): COMPLETE.** M4 GO. Integrated authentication and deletion recovery passed. See [final acceptance](../testing/PHASE_05_FINAL_ACCEPTANCE.md). Phase 06 requires separate authorization.
 
 ## Phase 06 — Trip planning and maps
+
+- **Status:** NOT STARTED. Phase 05 is complete. Provider, key and privacy controls require verification at entry, and separate owner authorization is required.
 
 - **Objectives:** Planner, map adapter and manual fallback.
 - **Dependencies:** 02–05

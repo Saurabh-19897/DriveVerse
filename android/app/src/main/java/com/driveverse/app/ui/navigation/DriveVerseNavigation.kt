@@ -44,6 +44,9 @@ import com.driveverse.app.AccountViewModel
 import com.driveverse.app.VehicleViewModel
 import com.driveverse.app.VehicleM2ViewModel
 import com.driveverse.app.VehicleMaintenanceViewModel
+import com.driveverse.app.VehicleHistoryViewModel
+import com.driveverse.app.core.domain.vehicle.HistoryKind
+import com.driveverse.app.ui.screens.VehicleHistoryScreen
 import com.driveverse.app.ui.screens.VehicleMaintenanceScreen
 import com.driveverse.app.ui.screens.VehicleM2Screen
 import com.driveverse.app.ui.components.BottomDestination
@@ -82,8 +85,14 @@ sealed class DriveVerseDestination(val route: String) {
         const val ARG_VEHICLE_ID = "vehicleId"
         fun createRoute(vehicleId: String): String = "vehicles/${URLEncoder.encode(vehicleId, StandardCharsets.UTF_8.name())}/edit"
     }
-    data object VehicleManage : DriveVerseDestination("vehicles/{vehicleId}/manage/{section}") {
-        fun createRoute(id: String, section: String) = "vehicles/${URLEncoder.encode(id, StandardCharsets.UTF_8.name())}/manage/$section"
+    data object VehicleManage : DriveVerseDestination("vehicles/{vehicleId}/manage/{section}?recordId={recordId}") {
+        fun createRoute(id: String, section: String, recordId: String? = null): String {
+            val base = "vehicles/${URLEncoder.encode(id, StandardCharsets.UTF_8.name())}/manage/$section"
+            return if (recordId == null) base else "$base?recordId=${URLEncoder.encode(recordId, StandardCharsets.UTF_8.name())}"
+        }
+    }
+    data object VehicleHistory : DriveVerseDestination("vehicles/{vehicleId}/history") {
+        fun createRoute(id: String) = "vehicles/${URLEncoder.encode(id, StandardCharsets.UTF_8.name())}/history"
     }
     data object Module : DriveVerseDestination("module/{moduleId}") {
         const val ARG_MODULE_ID = "moduleId"
@@ -109,6 +118,7 @@ fun DriveVerseApp(
     vehicleViewModel: VehicleViewModel,
     vehicleM2ViewModel: VehicleM2ViewModel,
     vehicleMaintenanceViewModel: VehicleMaintenanceViewModel,
+    vehicleHistoryViewModel: VehicleHistoryViewModel,
     modifier: Modifier = Modifier,
     initialNotificationRoute: String? = null,
     onNotificationRouteConsumed: () -> Unit = {},
@@ -123,6 +133,7 @@ fun DriveVerseApp(
         DriveVerseDestination.VehicleDetails.route,
         DriveVerseDestination.VehicleEdit.route,
         DriveVerseDestination.VehicleManage.route,
+        DriveVerseDestination.VehicleHistory.route,
     )
     val showTopBar = showBottomBar || showVehicleTopBar
     val vehicleState by vehicleViewModel.state.collectAsState()
@@ -166,6 +177,7 @@ fun DriveVerseApp(
                         DriveVerseDestination.VehicleDetails.route -> "Vehicle details"
                         DriveVerseDestination.VehicleEdit.route -> "Edit vehicle"
                         DriveVerseDestination.VehicleManage.route -> "Vehicle management"
+                        DriveVerseDestination.VehicleHistory.route -> "History and statistics"
                         else -> "DriveVerse"
                     },
                     canNavigateBack = currentRoute == DriveVerseDestination.Module.route || showVehicleTopBar,
@@ -262,6 +274,7 @@ fun DriveVerseApp(
                     onOpenServices = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "services")) },
                     onOpenReminders = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "reminders")) },
                     onOpenExpenses = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "expenses")) },
+                    onOpenHistory = { navController.navigate(DriveVerseDestination.VehicleHistory.createRoute(vehicleId)) },
                 )
             }
             composable(
@@ -286,19 +299,31 @@ fun DriveVerseApp(
                 )
             }
             composable(
+                route = DriveVerseDestination.VehicleHistory.route,
+                arguments = listOf(navArgument("vehicleId") { type = NavType.StringType }),
+            ) { entry ->
+                val id = entry.arguments?.getString("vehicleId").orEmpty()
+                VehicleHistoryScreen(id, vehicleHistoryViewModel) { kind, recordId ->
+                    if (kind == HistoryKind.PROFILE) navController.navigate(DriveVerseDestination.VehicleDetails.createRoute(id))
+                    else navController.navigate(DriveVerseDestination.VehicleManage.createRoute(id, kind.section, recordId))
+                }
+            }
+            composable(
                 route = DriveVerseDestination.VehicleManage.route,
                 arguments = listOf(
                     navArgument("vehicleId") { type = NavType.StringType },
                     navArgument("section") { type = NavType.StringType },
+                    navArgument("recordId") { type = NavType.StringType; nullable = true; defaultValue = null },
                 ),
             ) { entry ->
                 val id = entry.arguments?.getString("vehicleId").orEmpty()
                 val section = entry.arguments?.getString("section").orEmpty()
+                val record = entry.arguments?.getString("recordId")
                 if (section in setOf("services", "reminders", "expenses")) {
-                    VehicleMaintenanceScreen(id, section, vehicleMaintenanceViewModel) {
+                    VehicleMaintenanceScreen(id, section, vehicleMaintenanceViewModel, editVehicle = {
                         navController.navigate(DriveVerseDestination.VehicleEdit.createRoute(id))
-                    }
-                } else VehicleM2Screen(id, section, vehicleM2ViewModel)
+                    }, recordId = record)
+                } else VehicleM2Screen(id, section, vehicleM2ViewModel, record)
             }
             composable(DriveVerseDestination.Trips.route) { TripsScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }
             composable(DriveVerseDestination.Convoy.route) { ConvoyScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }

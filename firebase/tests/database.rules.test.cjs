@@ -48,6 +48,25 @@ test("allows a user to register and remove their own valid token", async () => {
   await assertSucceeds(remove(target));
 });
 
+test("sign-out and subsequent registration preserve other device registrations", async () => {
+  const owner = testEnvironment.authenticatedContext("alice").database();
+  const other = testEnvironment.authenticatedContext("bob").database();
+  const current = ref(owner, "deviceTokens/alice/current_device");
+  const sibling = ref(owner, "deviceTokens/alice/other_device");
+  const next = ref(owner, "deviceTokens/alice/new_device");
+  await assertSucceeds(set(current, validRegistration()));
+  await assertSucceeds(set(sibling, validRegistration()));
+  await assertFails(get(ref(other, "deviceTokens/alice/current_device")));
+  await assertSucceeds(remove(current));
+  assert.equal((await assertSucceeds(get(current))).exists(), false);
+  assert.equal((await assertSucceeds(get(sibling))).exists(), true);
+  await assertSucceeds(set(next, validRegistration()));
+  assert.equal((await assertSucceeds(get(next))).exists(), true);
+  assert.equal((await assertSucceeds(get(current))).exists(), false);
+  await assertSucceeds(remove(next));
+  await assertSucceeds(remove(sibling));
+});
+
 test("denies writes and reads across user ownership", async () => {
   const database = testEnvironment.authenticatedContext("alice").database();
   const target = ref(database, "deviceTokens/bob/device_1");

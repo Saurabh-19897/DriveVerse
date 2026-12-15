@@ -1,6 +1,6 @@
 # Phase 05 Vehicle Management — Approved M0 Design
 
-**M0 decisions:** Approved by the project owner on 2026-12-14. **Current status:** Phase 05 IN PROGRESS; M1 and M2 VEH-001–VEH-008 PASS on 2026-12-15. VEH-009–VEH-013 passed M3 on 2026-12-15. VEH-014 remains unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md).
+Phase 05 is **COMPLETE**. M1–M3 passed for VEH-001–VEH-013. M4 is **GO** and VEH-014 is **PASS**. Final Phase 05 decision is **GO**. See [M4 verification](../testing/PHASE_05_M4_VERIFICATION.md) and [final acceptance](../testing/PHASE_05_FINAL_ACCEPTANCE.md).
 
 ## Architecture and ownership
 
@@ -157,3 +157,7 @@ Service schedules use one independent identity per vehicle and category. The lat
 Date and odometer thresholds use either condition to reach due status. The date schedule targets local 09:00 at 30, 7 and 1 calendar days before the due date and on the due date. An odometer crossing can trigger one notification for the revision. Missed days are skipped. Room delivery keys prevent repeat notifications for the same revision and offset. Android JobScheduler provides best-effort local delivery. See [notification policy](NOTIFICATION_SYSTEM.md) and [M3 verification](../testing/PHASE_05_M3_VERIFICATION.md).
 
 VEH-014 remains outside this milestone. No vehicle cloud integration or new paid dependency is introduced.
+
+## M4 implementation
+
+Room v5 remains authoritative. The history repository reads one owner-scoped transaction and observes relevant table invalidations. The dashboard derives statistics and current record history without stored aggregates. See [M4 verification](../testing/PHASE_05_M4_VERIFICATION.md) for date and interval policies.

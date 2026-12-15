@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Phase 05 closure (2026-12-15)
+
+- Verified the integrated Firebase Auth Emulator ownership and deletion-recovery workflow on the Samsung. Phase 05 is COMPLETE. See [final acceptance](docs/testing/PHASE_05_FINAL_ACCEPTANCE.md).
+
+## Unreleased — Phase 05 M4 and final assessment (2026-12-15)
+
+- Added owner-scoped vehicle history and statistics from Room v5 records.
+- M4 GO; Phase 05 NO-GO. See [final acceptance](docs/testing/PHASE_05_FINAL_ACCEPTANCE.md).
+
 ## Unreleased — Phase 05 M3 runtime verification (2026-12-15)
 
 - M3 passed for VEH-009–VEH-013. Corrected the Android v4→v5 foreign-key migration and updated the deletion-confirmation regression assertion.
