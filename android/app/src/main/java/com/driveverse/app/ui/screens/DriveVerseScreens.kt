@@ -230,7 +230,9 @@ fun HomeDashboardScreen(
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeader("A little vehicle care")
-            PitStopCard("Maintenance reminder", "Sample reminder · inspect tyre pressure before a long drive", leading = { Icon(Icons.Default.LocalGasStation, null, tint = MaterialTheme.colorScheme.tertiary) })
+            PitStopCard("Vehicle reminders", "Review saved service, insurance and PUC reminders in your garage.",
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenVehicles),
+                leading = { Icon(Icons.Default.LocalGasStation, null, tint = MaterialTheme.colorScheme.tertiary) })
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeader("Recent achievements", actionLabel = "Explore") { onOpenModule("achievements") }

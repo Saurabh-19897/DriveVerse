@@ -125,7 +125,7 @@ class RoomVehicleM2Repository @Inject constructor(
                     val reading = vehicleDao.odometerReadings(uid, vehicleId).firstOrNull { it.readingId == rid }
                     if (reading?.source == "FUEL") {
                         if (dao.unlinkFuelReading(uid, vehicleId, requireNotNull(id)) != 1) fail(M2Error.UNAVAILABLE)
-                        vehicleDao.deleteReading(uid, vehicleId, rid)
+                        CanonicalReadingStore(database).release(uid, vehicleId, rid)
                     }
                 }
                 val readingId = reuse ?: draft.odometer?.let { resolveReading(uid, vehicleId, draft.time, requireNotNull(VehicleM2Rules.reading(it)), "FUEL") }
@@ -148,10 +148,7 @@ class RoomVehicleM2Repository @Inject constructor(
             requireOwnerVehicle(uid, vehicleId)
             val old = dao.fuelLog(uid, vehicleId, id) ?: fail(M2Error.UNAVAILABLE)
             dao.deleteFuel(uid, vehicleId, id)
-            old.readingId?.let { rid ->
-                if (vehicleDao.odometerReadings(uid, vehicleId).firstOrNull { it.readingId == rid }?.source == "FUEL")
-                    vehicleDao.deleteReading(uid, vehicleId, rid)
-            }
+            CanonicalReadingStore(database).release(uid, vehicleId, old.readingId)
             Unit
         }
     }
@@ -164,7 +161,9 @@ class RoomVehicleM2Repository @Inject constructor(
                 if (time !in 1..System.currentTimeMillis()) fail(M2Error.INVALID)
                 val all = vehicleDao.odometerReadings(uid, vehicleId)
                 val existing = id?.let { key -> all.firstOrNull { it.readingId == key } ?: fail(M2Error.UNAVAILABLE) }
-                if (existing != null && (existing.source == "FUEL" || dao.fuel(uid, vehicleId).any { it.readingId == id }))
+                if (existing != null && (existing.source == "FUEL" || existing.source == "SERVICE" ||
+                        dao.fuel(uid, vehicleId).any { it.readingId == id } ||
+                        database.vehicleMaintenanceDao().services(uid, vehicleId).any { it.readingId == id }))
                     fail(M2Error.LINKED)
                 if (id == null) {
                     resolveReading(uid, vehicleId, time, value, "STANDALONE")
@@ -181,7 +180,8 @@ class RoomVehicleM2Repository @Inject constructor(
         database.withTransaction {
             requireOwnerVehicle(uid, vehicleId)
             val reading = vehicleDao.odometerReadings(uid, vehicleId).firstOrNull { it.readingId == id } ?: fail(M2Error.UNAVAILABLE)
-            if (reading.source == "INITIAL" || dao.fuel(uid, vehicleId).any { it.readingId == id }) fail(M2Error.LINKED)
+            if (reading.source != "STANDALONE" || dao.fuel(uid, vehicleId).any { it.readingId == id } ||
+                database.vehicleMaintenanceDao().services(uid, vehicleId).any { it.readingId == id }) fail(M2Error.LINKED)
             vehicleDao.deleteReading(uid, vehicleId, id)
             Unit
         }

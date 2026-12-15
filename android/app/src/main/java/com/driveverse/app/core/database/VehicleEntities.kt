@@ -53,6 +53,9 @@ data class VehicleEntity(
     @ColumnInfo(name = "insurance_expiry_date") val insuranceExpiryDate: String?,
     @ColumnInfo(name = "created_at_ms") val createdAtMs: Long,
     @ColumnInfo(name = "updated_at_ms") val updatedAtMs: Long,
+    @ColumnInfo(name = "puc_number") val pucNumber: String? = null,
+    @ColumnInfo(name = "puc_issue_date") val pucIssueDate: String? = null,
+    @ColumnInfo(name = "puc_expiry_date") val pucExpiryDate: String? = null,
 )
 
 @Entity(

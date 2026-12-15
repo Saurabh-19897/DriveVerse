@@ -12,6 +12,18 @@ Phase 03 infrastructure verification is tracked separately from the 177 business
 | P3-SUPABASE-002 | SQL RLS, storage, rate-limit and `ensure_rls` tests | Local Supabase CLI 3.5.0 revised pgTAP passed 25/25. On 2026-12-12 exactly four reviewed Phase 04 migrations were applied remotely; hosted ACL, RLS, bucket and function grants were read-only verified afterward. The two `rls_auto_enable()` Advisor warnings cleared. |
 | P3-DEVICE-001 / P3-LIVE-001 | Device and live-service verification | PARTIAL — Firebase OAuth and effective IAM were verified without grants. On 2026-12-14, authenticated role provisioning returned HTTP 200 and private-photo upload returned HTTP 201 after the authorized function correction. No-auth/malformed-token probes still return 401. Photo lifecycle beyond initial upload and FCM delivery remain unverified. Earlier connected navigation/Room tests passed 2/2; the owner-authorized installed APK remains in use on `SM-S918B`. |
 
+## Phase 05 M3 acceptance status — 2026-12-15
+
+M3 **GO** for VEH-009–VEH-013. Phase 05 remains IN PROGRESS and M4 is unauthorized. See [M3 verification](PHASE_05_M3_VERIFICATION.md) for executed evidence and limits.
+
+| Requirement | Acceptance status | Evidence |
+|---|---|---|
+| VEH-009 | PASS | Service CRUD, car/motorcycle screens and canonical readings. |
+| VEH-010 | PASS | Independent schedules, actual delivery, revision and cancellation checks. |
+| VEH-011 | PASS | Insurance expiry changes, removal and actual delivery. |
+| VEH-012 | PASS | Optional PUC validation, expiry changes and actual delivery. |
+| VEH-013 | PASS | Linked and standalone expense CRUD, transaction and currency checks. |
+
 ## Phase 05 M2 implementation status
 
 | Requirement | Acceptance status | Evidence |
@@ -23,7 +35,7 @@ Phase 03 infrastructure verification is tracked separately from the 177 business
 
 ## Phase 05 M1 implementation status — 2026-12-15
 
-M1 and M2 **GO** on 2026-12-15: VEH-001–VEH-008 **PASS**. Phase 05 remains IN PROGRESS. VEH-009–VEH-014 remain NOT STARTED and unauthorized. [M1 verification](PHASE_05_M1_VERIFICATION.md) and [M2 verification](PHASE_05_M2_VERIFICATION.md) record execution evidence and limitations.
+M1 and M2 **GO** on 2026-12-15: VEH-001–VEH-008 **PASS**. Phase 05 remains IN PROGRESS. VEH-009–VEH-013 PASS under M3 authorization. VEH-014 remains NOT STARTED and unauthorized. [M1 verification](PHASE_05_M1_VERIFICATION.md) and [M2 verification](PHASE_05_M2_VERIFICATION.md) record execution evidence and limitations.
 
 | Requirement | Acceptance status | Evidence |
 |---|---|---|
@@ -34,7 +46,7 @@ M1 and M2 **GO** on 2026-12-15: VEH-001–VEH-008 **PASS**. Phase 05 remains IN 
 
 ## Phase 04 acceptance status — refreshed 2026-12-14
 
-This is the current acceptance matrix; historical results remain below for audit. Phase 04 is **COMPLETE as of 2026-12-14**: all mandatory USR-001–USR-012 acceptance criteria have evidence recorded below. Phase 05 M0 is approved. M1 and M2 for VEH-001–VEH-008 passed on 2026-12-15. VEH-009–VEH-014 remain unauthorized.
+This is the current acceptance matrix; historical results remain below for audit. Phase 04 is **COMPLETE as of 2026-12-14**: all mandatory USR-001–USR-012 acceptance criteria have evidence recorded below. Phase 05 M0 is approved. M1 and M2 for VEH-001–VEH-008 passed on 2026-12-15. VEH-009–VEH-013 passed M3 on 2026-12-15. VEH-014 remains unauthorized.
 
 | Requirement | Acceptance scenario / expected result | Actual result and evidence | Status / remaining limitation |
 |---|---|---|---|

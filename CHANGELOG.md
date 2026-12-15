@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Phase 05 M3 runtime verification (2026-12-15)
+
+- M3 passed for VEH-009–VEH-013. Corrected the Android v4→v5 foreign-key migration and updated the deletion-confirmation regression assertion.
+- Verified 113 scoped automated checks and physical notification, lifecycle, offline and account cleanup behavior. See [M3 verification](docs/testing/PHASE_05_M3_VERIFICATION.md). Phase 05 remains IN PROGRESS and M4 requires authorization.
+
+## Unreleased — Phase 05 M3 implementation (2026-12-15)
+
+- Added owner-scoped service and maintenance expense CRUD, optional PUC fields, independent local reminders and Room v5 migration. Added notification permission and preference checks, revision deduplication and account cleanup.
+- M3 verification is recorded in [M3 verification](docs/testing/PHASE_05_M3_VERIFICATION.md). Phase 05 remains IN PROGRESS and VEH-014 remains unauthorized.
+
 ## Unreleased — Phase 05 M2 implementation (2026-12-15)
 
 - Added local vehicle document import, private viewing, deletion and file reconciliation. Added fuel log CRUD, compatible full-to-full mileage and canonical odometer history.

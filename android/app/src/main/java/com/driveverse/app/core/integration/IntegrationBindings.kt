@@ -41,6 +41,7 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class IntegrationBindings {
+    @Binds abstract fun bindVehicleMaintenanceRepository(implementation: com.driveverse.app.core.data.vehicle.RoomVehicleMaintenanceRepository): com.driveverse.app.core.domain.vehicle.VehicleMaintenanceRepository
     @Binds abstract fun bindAuthRepository(implementation: FirebaseAuthRepository): AuthRepository
     @Binds abstract fun bindGoogleIdTokenSource(implementation: com.driveverse.app.core.data.auth.CredentialManagerGoogleIdTokenSource): GoogleIdTokenSource
     @Binds abstract fun bindGoogleCredentialProvider(implementation: AndroidGoogleCredentialProvider): GoogleCredentialProvider

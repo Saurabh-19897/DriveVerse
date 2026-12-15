@@ -185,3 +185,8 @@ For M1, SCR-013–SCR-016 are concretized as Garage, Add vehicle, Edit vehicle, 
 | SCR-175 | OFF-011 · Offline Support and Synchronization | Duplicate prevention | Relevant list/form/map/detail; explicit sensitive permissions | Complete, back or cancel | Module destination → detail flow; return to parent | Ownership, role, consent, input | Loading, empty, offline, stale, quota/provider, accessible error |
 | SCR-176 | OFF-012 · Offline Support and Synchronization | Network connectivity indicators | Relevant list/form/map/detail; explicit sensitive permissions | Complete, back or cancel | Module destination → detail flow; return to parent | Ownership, role, consent, input | Loading, empty, offline, stale, quota/provider, accessible error |
 | SCR-177 | OFF-013 · Offline Support and Synchronization | Graceful degradation when cloud services are unavailable | Relevant list/form/map/detail; explicit sensitive permissions | Complete, back or cancel | Module destination → detail flow; return to parent | Ownership, role, consent, input | Loading, empty, offline, stale, quota/provider, accessible error |
+
+
+## Phase 05 M3 screens
+
+Vehicle details links to Service history, Maintenance reminders and Maintenance expenses. Service history opens record details and add/edit forms. Expense forms support an optional service link and show totals by currency. The reminder screen shows active service, insurance and PUC states, service actions and notification permission guidance. Optional PUC fields appear in the vehicle form. Deletion confirmations explain the effect on linked expenses.

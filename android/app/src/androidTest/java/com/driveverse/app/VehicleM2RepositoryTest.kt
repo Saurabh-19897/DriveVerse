@@ -205,30 +205,20 @@ class VehicleM2RepositoryTest {
     }
 
     @Test fun immediateMigrationPreservesInitialAndAccountRows() = runBlocking {
-        val name = "synthetic-m2-${UUID.randomUUID()}.db"
-        var disk = Room.databaseBuilder(context, DriveVerseDatabase::class.java, name).build()
+        val name = "synthetic-migration-${UUID.randomUUID()}.db"
+        LegacyDatabaseFixture.create(context, name, 3) { legacy ->
+            legacy.execSQL("INSERT INTO user_profiles(owner_uid,display_name,created_at_ms,updated_at_ms) VALUES (?, 'Synthetic', 10, 10)", arrayOf(uidA))
+            legacy.execSQL("INSERT INTO vehicles(vehicle_id,owner_uid,vehicle_type,nickname,created_at_ms,updated_at_ms) VALUES ('legacy-car', ?, 'CAR', 'Legacy', 10, 10)", arrayOf(uidA))
+            legacy.execSQL("INSERT INTO odometer_readings VALUES ('legacy-reading', ?, 'legacy-car', 1234, 10, 'INITIAL')", arrayOf(uidA))
+        }
+        val disk = Room.databaseBuilder(context, DriveVerseDatabase::class.java, name)
+            .addMigrations(DatabaseModule.MIGRATION_3_4, com.driveverse.app.core.database.MIGRATION_4_5).build()
         try {
-            val vehicleRepo = RoomVehicleRepository(auth, disk.vehicleDao(), disk.userAccountDao(), disk, files)
-            val id = (vehicleRepo.createVehicle(VehicleDraft(VehicleType.CAR, "Legacy", initialOdometerKm = BigDecimal("123.4"))) as VehicleResult.Success).value.vehicleId
-            disk.close()
-            SQLiteDatabase.openDatabase(context.getDatabasePath(name).path, null, SQLiteDatabase.OPEN_READWRITE).use { legacy ->
-                legacy.execSQL("DROP TABLE fuel_logs")
-                legacy.execSQL("DROP TABLE vehicle_documents")
-                legacy.execSQL("DROP TABLE vehicle_deletion_jobs")
-                legacy.execSQL("CREATE TABLE old_readings (reading_id TEXT NOT NULL PRIMARY KEY, owner_uid TEXT NOT NULL, vehicle_id TEXT NOT NULL, reading_tenths_km INTEGER NOT NULL, recorded_at_ms INTEGER NOT NULL, source TEXT NOT NULL CHECK(source IN ('INITIAL')), FOREIGN KEY(owner_uid,vehicle_id) REFERENCES vehicles(owner_uid,vehicle_id) ON DELETE CASCADE)")
-                legacy.execSQL("INSERT INTO old_readings SELECT * FROM odometer_readings")
-                legacy.execSQL("DROP TABLE odometer_readings")
-                legacy.execSQL("ALTER TABLE old_readings RENAME TO odometer_readings")
-                legacy.execSQL("CREATE INDEX index_odometer_readings_owner_uid_vehicle_id_recorded_at_ms ON odometer_readings(owner_uid,vehicle_id,recorded_at_ms)")
-                legacy.execSQL("CREATE UNIQUE INDEX index_odometer_readings_owner_uid_vehicle_id_source ON odometer_readings(owner_uid,vehicle_id,source)")
-                legacy.version = 3
-            }
-            disk = Room.databaseBuilder(context, DriveVerseDatabase::class.java, name).addMigrations(DatabaseModule.MIGRATION_3_4).build()
-            val reading = disk.vehicleDao().odometerReadings(uidA, id).single()
+            val reading = disk.vehicleDao().odometerReadings(uidA, "legacy-car").single()
             assertEquals(1234L, reading.readingTenthsKm)
             assertEquals("INITIAL", reading.source)
             assertNotNull(disk.userAccountDao().getProfile(uidA))
-            assertTrue(disk.vehicleM2Dao().fuel(uidA, id).isEmpty())
+            assertTrue(disk.vehicleM2Dao().fuel(uidA, "legacy-car").isEmpty())
         } finally {
             disk.close()
             context.deleteDatabase(name)

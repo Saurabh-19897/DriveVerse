@@ -47,6 +47,7 @@ class AccountDeletionCoordinator @Inject constructor(
     private val confirmationJournal: AccountDeletionConfirmationJournal,
     @ApplicationContext private val context: Context,
     private val documentFiles: VehicleDocumentFiles,
+    private val notices: com.driveverse.app.core.integration.notifications.LocalVehicleNotifications? = null,
 ) {
     suspend fun deleteCurrentAccount(): AccountDeletionResult {
         val user = authRepository.currentUser()
@@ -132,6 +133,7 @@ class AccountDeletionCoordinator @Inject constructor(
     private suspend fun finishLocalCleanup(ownerUid: String): AccountDeletionResult = try {
         withContext(Dispatchers.IO) {
             documentFiles.locked {
+                notices?.cancelOwner(ownerUid)
                 clearPhotoCache(ownerUid)
                 documentFiles.deleteOwner(ownerUid)
                 accountDao.deleteAccountData(ownerUid)

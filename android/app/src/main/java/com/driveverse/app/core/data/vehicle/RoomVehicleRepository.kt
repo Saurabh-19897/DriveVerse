@@ -47,6 +47,7 @@ class RoomVehicleRepository @Inject constructor(
     private val userAccountDao: UserAccountDao,
     private val database: DriveVerseDatabase,
     private val documentFiles: VehicleDocumentFiles,
+    private val notices: com.driveverse.app.core.integration.notifications.LocalVehicleNotifications? = null,
 ) : VehicleRepository {
     @OptIn(ExperimentalCoroutinesApi::class)
     override val garage: Flow<VehicleGarageState> = authRepository.authState
@@ -97,7 +98,12 @@ class RoomVehicleRepository @Inject constructor(
                     source = INITIAL_SOURCE,
                 )
             }
-            vehicleDao.insertVehicleWithInitialOdometer(vehicle, reading)
+            database.withTransaction {
+                vehicleDao.insertVehicleWithInitialOdometer(vehicle, reading)
+                val schedules = MaintenanceScheduleStore(database.vehicleMaintenanceDao())
+                schedules.expiry(uid, vehicleId, "INSURANCE", vehicle.insuranceExpiryDate)
+                schedules.expiry(uid, vehicleId, "PUC", vehicle.pucExpiryDate)
+            }
             val latest = reading?.readingTenthsKm?.let { BigDecimal.valueOf(it, 1) }
             VehicleResult.Success(vehicle.toDomain(latest))
         }
@@ -119,7 +125,18 @@ class RoomVehicleRepository @Inject constructor(
                     })) return@withTransaction VehicleResult.Failure(VehicleFailureCode.INVALID_INPUT)
                 val updated = normalized.toEntity(vehicleId, uid, existing.createdAtMs, maxOf(existing.createdAtMs, System.currentTimeMillis()))
                 if (vehicleDao.updateVehicle(updated) != 1) VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
-                else VehicleResult.Success(Unit)
+                else {
+                    val schedules = MaintenanceScheduleStore(database.vehicleMaintenanceDao())
+                    if (existing.insuranceExpiryDate != updated.insuranceExpiryDate) schedules.expiry(uid, vehicleId, "INSURANCE", updated.insuranceExpiryDate)
+                    if (existing.pucExpiryDate != updated.pucExpiryDate) schedules.expiry(uid, vehicleId, "PUC", updated.pucExpiryDate)
+                    if (normalized.fuelType == FuelType.ELECTRIC) {
+                        database.vehicleMaintenanceDao().reminders(uid, vehicleId)
+                            .filter { it.kind == "SERVICE" && it.status == "ACTIVE" &&
+                                !com.driveverse.app.core.domain.vehicle.ServiceCategory.valueOf(it.key).appliesTo(FuelType.ELECTRIC) }
+                            .forEach { schedules.change(it, it.date, it.tenthsKm, "CANCELLED", null) }
+                    }
+                    VehicleResult.Success(Unit)
+                }
             }
         }
     }
@@ -136,6 +153,7 @@ class RoomVehicleRepository @Inject constructor(
                     if (vehicleDao.getVehicle(uid, vehicleId) == null && jobs.none { it.vehicleId == vehicleId })
                         return@locked VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
                     database.vehicleM2Dao().markVehicleDeleting(VehicleDeletionJobEntity(uid, vehicleId))
+                    notices?.cancelVehicle(uid, vehicleId)
                     documentFiles.deleteVehicle(uid, vehicleId)
                     val deleted = vehicleDao.deleteVehicle(uid, vehicleId)
                     if (deleted == 1) VehicleResult.Success(Unit) else VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
@@ -150,6 +168,7 @@ class RoomVehicleRepository @Inject constructor(
             for (job in database.vehicleM2Dao().vehicleDeletionJobs(uid)) {
                 if (!isStillOwner(uid)) return@locked
                 documentFiles.deleteVehicle(uid, job.vehicleId)
+                notices?.cancelVehicle(uid, job.vehicleId)
                 vehicleDao.deleteVehicle(uid, job.vehicleId)
             }
         }
@@ -206,6 +225,9 @@ class RoomVehicleRepository @Inject constructor(
         insurancePolicyNumber = insurancePolicyNumber,
         insuranceStartDate = insuranceStartDate?.toString(),
         insuranceExpiryDate = insuranceExpiryDate?.toString(),
+        pucNumber = pucNumber,
+        pucIssueDate = pucIssueDate?.toString(),
+        pucExpiryDate = pucExpiryDate?.toString(),
         createdAtMs = createdAtMs,
         updatedAtMs = updatedAtMs,
     )
@@ -236,6 +258,9 @@ class RoomVehicleRepository @Inject constructor(
         insurancePolicyNumber = insurancePolicyNumber,
         insuranceStartDate = insuranceStartDate?.let(LocalDate::parse),
         insuranceExpiryDate = insuranceExpiryDate?.let(LocalDate::parse),
+        pucNumber = pucNumber,
+        pucIssueDate = pucIssueDate?.let(LocalDate::parse),
+        pucExpiryDate = pucExpiryDate?.let(LocalDate::parse),
     )
 
     private companion object {

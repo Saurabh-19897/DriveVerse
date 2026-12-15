@@ -1,6 +1,6 @@
 # Phase 05 Vehicle Management — Approved M0 Design
 
-**M0 decisions:** Approved by the project owner on 2026-12-14. **Current status:** Phase 05 IN PROGRESS; M1 and M2 VEH-001–VEH-008 PASS on 2026-12-15. VEH-009–VEH-014 remain unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md).
+**M0 decisions:** Approved by the project owner on 2026-12-14. **Current status:** Phase 05 IN PROGRESS; M1 and M2 VEH-001–VEH-008 PASS on 2026-12-15. VEH-009–VEH-013 passed M3 on 2026-12-15. VEH-014 remains unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md).
 
 ## Architecture and ownership
 
@@ -135,7 +135,7 @@ Requirement-specific steps and expected results for TST-013–TST-026 and TST-19
 - `NOTIFICATION_SYSTEM.md`, `OFFLINE_SYNC.md`, `DATA_RETENTION.md`, `SECURITY.md`, `ACCESS_CONTROL.md`: local-only records/files, reminder policy, deletion, and encryption limits.
 - Canonical roadmap/progress, docs index, README, changelog, AGENTS, and legacy roadmap: M1 authorization and current status, no-export Phase 05 wording, and clarification that vehicle cloud buckets are unused.
 
-VEH-001–VEH-004 passed the M1 gates recorded in [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md). The M2 authorization covers VEH-005–VEH-008. M3 and M4 remain unauthorized.
+VEH-001–VEH-004 passed the M1 gates recorded in [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md). M2 covered VEH-005–VEH-008. M3 passed for VEH-009–VEH-013 on 2026-12-15. M4 remains unauthorized.
 
 ## M2 local implementation
 
@@ -145,4 +145,15 @@ Documents are copied from the system picker to a temporary file under the app-pr
 
 Fuel quantities use integer thousandths and costs use integer ISO currency minor units. New entries match the configured vehicle fuel when present. Historical entries retain their type and unit. CNG uses kilograms, liquid fuels use litres, and Other requires an explicit supported unit and has no mileage calculation. Electric vehicles cannot have fuel logs. Timestamp uniqueness prevents duplicate submissions. Mileage is derived from compatible full-to-full intervals, including partial fills and the ending fill. Averages sum distance and fuel within each compatible type/unit group. Best values compare interval ratios before rounding to one decimal. Invalid or insufficient intervals produce no result.
 
-The Vehicle Details screen links to Documents, Fuel log and mileage, and Odometer history. Each section uses the active account's local records and remains available offline with an authenticated session. Service records, reminders, expense management and the statistics dashboard remain outside M2.
+The Vehicle Details screen links to Documents, Fuel log and mileage, and Odometer history. Each section uses the active account's local records and remains available offline with an authenticated session. Service records, reminders and expenses are implemented under the separate M3 authorization. The statistics dashboard remains outside the authorized scope.
+
+
+## M3 local implementation
+
+VEH-009 through VEH-013 use Room v5. Service records reference canonical odometer readings and derive cost from one linked maintenance expense. Editing either cost updates the same expense. Deleting a service preserves its expense as standalone. Deleting an expense leaves the service without a cost. Request IDs prevent duplicate creation on retry.
+
+Service schedules use one independent identity per vehicle and category. The latest service in each category supplies its next thresholds. Manual changes detach the schedule from the source service. A completed or cancelled schedule stops notifying. Changing a vehicle to electric cancels active engine-oil and oil-filter schedules while preserving historical records. PUC is optional and neither PUC nor insurance information is externally verified.
+
+Date and odometer thresholds use either condition to reach due status. The date schedule targets local 09:00 at 30, 7 and 1 calendar days before the due date and on the due date. An odometer crossing can trigger one notification for the revision. Missed days are skipped. Room delivery keys prevent repeat notifications for the same revision and offset. Android JobScheduler provides best-effort local delivery. See [notification policy](NOTIFICATION_SYSTEM.md) and [M3 verification](../testing/PHASE_05_M3_VERIFICATION.md).
+
+VEH-014 remains outside this milestone. No vehicle cloud integration or new paid dependency is introduced.

@@ -217,3 +217,8 @@ Static review confirms the notification sender authenticates Firebase ID tokens 
 - Quota: Spark/provider boundaries and no-paid fallback.
 
 Record command, environment, date, evidence and defect IDs before marking a case passed.
+
+
+## Phase 05 M3 verification
+
+M3 **GO** for VEH-009–VEH-013 on 2026-12-15. Final results were 55 JVM tests, 6 local Firebase Emulator assertions, 44 selected instrumentation tests and 8 supplemental device acceptance methods, all passed. Debug builds and lint passed with 0 lint errors and 10 warnings. Physical delivery, tap navigation, permission and preference gates, lifecycle, offline persistence, account isolation and deletion were verified on SM-S918B. See [M3 verification](PHASE_05_M3_VERIFICATION.md) for commands, earlier failures and limitations. Historical M2 exclusions remain open.

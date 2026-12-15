@@ -17,3 +17,7 @@ Phase 05 M1 and M2 are authorized for VEH-001–VEH-008. Derive owner UID from F
 - Bound listeners, payloads and retries. FCM/SOS are best effort. Review dependency permissions.
 
 Live configuration, legal/privacy review, secure deletion, successful emulator/SQL tests and incident planning remain gates before real data or deployment. The shared Edge Function verifier now checks Firebase account existence, disabled status and session revocation online through Identity Platform; it fails closed on lookup errors. Deno tests cover active, disabled, deleted and revoked accounts. A live OAuth exchange and exact IAM permissions remain unverified, and the per-request account lookup adds a Firebase Auth API request.
+
+## Phase 05 M3 security
+
+Service, expense and reminder access derives the current Firebase UID and checks the vehicle relationship. Notification work rechecks the active owner, revision, preference, Android permission and channel before posting. Notification text excludes registration, policy and PUC identifiers. No vehicle cloud path is added. Local data remains subject to the device protection limits described above.

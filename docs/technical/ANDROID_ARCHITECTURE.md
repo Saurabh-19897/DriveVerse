@@ -67,4 +67,4 @@ Phase 02 established the debug/release variants, `BuildConfig`, manifest/resourc
 
 ## Phase 03 integration boundaries and prerequisites
 
-Phase 04 is complete for USR-001–USR-012. Phase 05 remains IN PROGRESS. M1 VEH-001–VEH-004 passed on 2026-12-15. M2 VEH-005–VEH-008 use UID-scoped Room v4 records and app-private document files. VEH-009–VEH-014 remain unauthorized. Debug Firebase defaults to demo emulators; release Firebase remains disabled until explicit local opt-in and matching registration. No remote deployment is authorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md).
+Phase 04 is complete for USR-001–USR-012. Phase 05 remains IN PROGRESS. M1 VEH-001–VEH-004 passed on 2026-12-15. M2 VEH-005–VEH-008 use UID-scoped Room v4 records and app-private document files. M3 is authorized for VEH-009–VEH-013. VEH-014 remains unauthorized. Debug Firebase defaults to demo emulators; release Firebase remains disabled until explicit local opt-in and matching registration. No remote deployment is authorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md).

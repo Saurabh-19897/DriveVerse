@@ -18,6 +18,7 @@ object VehicleInputValidator {
         val registrationNumber = optionalText(draft.registrationNumber, "registrationNumber", 32, errors)
         val insuranceProvider = optionalText(draft.insuranceProvider, "insuranceProvider", 100, errors)
         val insurancePolicyNumber = optionalText(draft.insurancePolicyNumber, "insurancePolicyNumber", 64, errors)
+        val pucNumber = optionalText(draft.pucNumber, "pucNumber", 64, errors)
         val colour = optionalText(draft.colour, "colour", 40, errors)
 
         draft.manufacturingYear?.let {
@@ -45,6 +46,9 @@ object VehicleInputValidator {
         if (draft.insuranceStartDate != null && draft.insuranceExpiryDate != null && draft.insuranceStartDate.isAfter(draft.insuranceExpiryDate)) {
             errors["insuranceExpiryDate"] = "Expiry cannot be before insurance start date."
         }
+        if (draft.pucIssueDate != null && draft.pucExpiryDate != null && draft.pucIssueDate > draft.pucExpiryDate) {
+            errors["pucExpiryDate"] = "Expiry cannot be before the PUC issue date."
+        }
 
         if (type != null && draft.fuelType != null && draft.fuelType !in supportedFuelTypes(type)) {
             errors["fuelType"] = "This fuel type is not available for the selected vehicle."
@@ -68,6 +72,7 @@ object VehicleInputValidator {
                 registrationNumber = registrationNumber,
                 insuranceProvider = insuranceProvider,
                 insurancePolicyNumber = insurancePolicyNumber,
+                pucNumber = pucNumber,
                 colour = colour,
             ),
         )

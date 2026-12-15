@@ -405,3 +405,17 @@ The records below cover local integration foundations only; they do not change t
 | X-008 | COM-001 | Offline/reconnecting clients | Duplicate/reordered messages | Replay events | Duplicates suppressed; acknowledgement remains honest | P1 | Duplicate/integration | NOT RUN |
 | X-009 | TRP-004 | Provider key absent/quota exhausted | Manual route | Request route estimate | No paid fallback; manual endpoints; missing ETA explained | P1 | Provider/quota | NOT RUN |
 | X-010 | MEM-009 | Local files/account switch | Test photo/document | Sign out and export/import | Files private; export explicit and user-controlled | P1 | Privacy/storage | NOT RUN |
+
+
+## Phase 05 M3 execution coverage
+
+M3 component and physical acceptance checks passed as recorded in [M3 verification](PHASE_05_M3_VERIFICATION.md). The standalone TST-021–TST-025 and TST-198–TST-202 catalogue procedures were not executed as complete standalone procedures. Their component evidence and limitations remain separately identified.
+
+| Case | Procedure and expected result |
+|---|---|
+| P05-M3-SERVICE | Create, edit and delete service records for applicable vehicle types. Reject future dates, invalid readings and invalid currency precision. Verify one linked expense and preserve it after service deletion. |
+| P05-M3-REMINDER | Exercise date, odometer and combined thresholds. Complete one category, modify another and verify independent revisions and deduplication after fuel and reading changes. |
+| P05-M3-EXPIRY | Check 30, 7, 1 and 0 day offsets, missing and removed expiry dates, changed dates, due and overdue states. Keep PUC optional. |
+| P05-M3-LIFECYCLE | On a disposable target test permission and preference changes, process restart, reboot, time-zone changes, sign-out, account switch, vehicle and account deletion. Verify generic notification content and owner-checked navigation. |
+| P05-M3-MIGRATION | Migrate populated v4 and the supported historical chain. Check account, vehicle, document, fuel and reading preservation and foreign keys. |
+| P05-M3-EXPENSE | Verify CRUD, positive amounts, ISO precision, currency grouping, duplicate submission and rollback. |

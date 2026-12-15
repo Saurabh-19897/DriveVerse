@@ -1,6 +1,6 @@
 # Master Progress Tracker
 
-Phase 03 is **COMPLETE as of 2026-12-11**. Phase 04 is **COMPLETE as of 2026-12-14** for USR-001–USR-012; historical evidence is preserved below. Phase 05 is **IN PROGRESS**. M1 and M2 for VEH-001–VEH-008 passed on 2026-12-15. VEH-009–VEH-014 remain NOT STARTED and unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md).
+Phase 03 is **COMPLETE as of 2026-12-11**. Phase 04 is **COMPLETE as of 2026-12-14** for USR-001–USR-012; historical evidence is preserved below. Phase 05 is **IN PROGRESS**. M1 and M2 for VEH-001–VEH-008 passed on 2026-12-15. M3 passed for VEH-009–VEH-013 on 2026-12-15. VEH-014 remains NOT STARTED and unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md).
 
 ## Phase tracking
 
@@ -10,9 +10,13 @@ Phase 03 is **COMPLETE as of 2026-12-11**. Phase 04 is **COMPLETE as of 2026-12-
 | 02 — Android foundation and design system | IMPLEMENTED | Android foundation and five-tab Compose design system are in `android/`. `assembleDebug`, `testDebugUnitTest`, `lintDebug`, and `compileDebugAndroidTestKotlin` passed. Instrumentation tests were not run because no emulator or device was available. No Firebase/Supabase resources are configured. |
 | 03 — Hybrid cloud integration and infrastructure foundation | COMPLETE (2026-12-11) | Project-owner completion status for the approved local integration foundation. Deno tests pass 38/38 and all four Edge Function entrypoints type-check. Service-account OAuth and the required effective IAM permissions were verified; no additional IAM grant was made. Phase 04's scoped hosted resources are recorded below. Real-token feature behavior and device FCM delivery remain unverified. |
 | 04 — Authentication and user management | COMPLETE (2026-12-14) | All mandatory USR-001–USR-012 criteria passed. Live email/Google auth and provisioning, profile/contact/privacy/notification acceptance, private A/B storage, mobile-data photo lifecycle, offline Home/Profile, account-deletion recovery (10/10), and Google failure handling (3/3 unit plus 3/3 instrumentation) are recorded. The owner manually verified exact live RTDB registration removal and re-registration with a different key. The separate exact-key instrumentation was not run. |
-| 05 — Vehicle management | IN PROGRESS (M1 and M2 GO) | VEH-001–VEH-008 PASS. VEH-009–VEH-014 remain NOT STARTED and unauthorized. [M1 evidence](../testing/PHASE_05_M1_VERIFICATION.md), [M2 evidence](../testing/PHASE_05_M2_VERIFICATION.md). |
+| 05 — Vehicle management | IN PROGRESS (M3 GO) | VEH-001–VEH-008 PASS. VEH-009–VEH-013 PASS. VEH-014 NOT STARTED. [M1 evidence](../testing/PHASE_05_M1_VERIFICATION.md), [M2 evidence](../testing/PHASE_05_M2_VERIFICATION.md), [M3 evidence](../testing/PHASE_05_M3_VERIFICATION.md). |
 
-Phase 02 preview destinations and Phase 03 security controls remain. Phase 04 is complete. Phase 05 M2 is complete for VEH-005–VEH-008. Later requirements remain unauthorized.
+Phase 02 preview destinations and Phase 03 security controls remain. Phase 04 is complete. Phase 05 M2 is complete for VEH-005–VEH-008. M3 covers VEH-009–VEH-013. VEH-014 remains unauthorized.
+
+### Phase 05 M3 closure — 2026-12-15
+
+M3 **GO** for VEH-009–VEH-013. Final scoped verification passed 55 JVM tests, 6 Firebase Emulator assertions, 44 selected device tests and 8 supplemental device checks. Physical notification delivery, tap navigation, lifecycle, offline persistence and account cleanup were verified on SM-S918B. A migration foreign-key defect and stale UI assertion were fixed and rerun. Build and lint passed with 0 lint errors and 10 warnings. See [M3 verification](../testing/PHASE_05_M3_VERIFICATION.md) for evidence and limitations. Phase 05 remains IN PROGRESS. VEH-014 and M4 require owner authorization.
 
 ### Phase 05 M2 implementation — 2026-12-15
 
@@ -192,11 +196,11 @@ Allowed statuses: NOT STARTED, IN PROGRESS, IMPLEMENTED, TESTED, VERIFIED, BLOCK
 | VEH-006 | Vehicle Management | Fuel logs | 5 | VERIFIED |
 | VEH-007 | Vehicle Management | Mileage calculations | 5 | VERIFIED |
 | VEH-008 | Vehicle Management | Odometer tracking | 5 | VERIFIED |
-| VEH-009 | Vehicle Management | Service and maintenance records | 5 | NOT STARTED |
-| VEH-010 | Vehicle Management | Service reminders | 5 | NOT STARTED |
-| VEH-011 | Vehicle Management | Insurance renewal reminders | 5 | NOT STARTED |
-| VEH-012 | Vehicle Management | PUC expiry reminders | 5 | NOT STARTED |
-| VEH-013 | Vehicle Management | Maintenance expenses | 5 | NOT STARTED |
+| VEH-009 | Vehicle Management | Service and maintenance records | 5 | PASS |
+| VEH-010 | Vehicle Management | Service reminders | 5 | PASS |
+| VEH-011 | Vehicle Management | Insurance renewal reminders | 5 | PASS |
+| VEH-012 | Vehicle Management | PUC expiry reminders | 5 | PASS |
+| VEH-013 | Vehicle Management | Maintenance expenses | 5 | PASS |
 | VEH-014 | Vehicle Management | Vehicle history and statistics | 5 | NOT STARTED |
 | TRP-001 | Trip Planning | Solo and group trips | 6 | NOT STARTED |
 | TRP-002 | Trip Planning | Source and destination | 6 | NOT STARTED |

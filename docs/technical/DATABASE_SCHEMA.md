@@ -57,7 +57,20 @@ Current odometer and mileage are derived from source rows. Fuel edits and deleti
 
 No Firebase rule/configuration update is required: existing RTDB rules remain default-deny for business data. No Storage bucket or Supabase integration is used for vehicles/documents. Existing profile-photo private storage remains unrelated. Future local document files are app-private and unencrypted at the app layer by approval; sandboxing/OS protection has limits on rooted/compromised or unlocked devices, and flash deletion is not guaranteed physical erasure. Backup remains disabled. See [Phase 05 design](PHASE_05_VEHICLE_MANAGEMENT.md) for complete fields, lifecycle and later entities.
 
-## Future business model (not implemented except Phase 04 account records above)
+### M3 local schema — Room v5
+
+The non-destructive v4→v5 migration adds optional `puc_number`, `puc_issue_date` and `puc_expiry_date` to vehicles. It rebuilds canonical readings to admit `SERVICE` and preserves fuel links, documents and account data. Existing insurance expiries seed owner-scoped reminders. The v1→v2→v3→v4→v5 chain remains registered without destructive fallback.
+
+| Table | Fields and relationships |
+|---|---|
+| `service_records` | Service ID, owner/vehicle, local date, category, optional description, centre, canonical reading, next date/odometer and notes. Composite vehicle FK cascades. Reading FK is immediate and owner-scoped. |
+| `maintenance_expenses` | Expense ID, owner/vehicle, date, category, description, positive integer currency minor units, ISO currency, optional service ID and notes. A unique owner/vehicle/service index permits one linked expense per service. Deleting a service unlinks and retains the expense. |
+| `vehicle_reminders` | Reminder ID, owner/vehicle, kind, schedule key, optional local date and tenths of km, status, revision and optional source service. The owner/vehicle/kind/key index separates service categories and expiry types. |
+| `reminder_deliveries` | Owner/vehicle/reminder/revision/offset primary key and delivery time. Composite reminder FK cascades. Changes invalidate previous delivery rows. |
+
+Service and expense changes and schedule updates are transactional. Source-owned readings are released only when no other source needs them. Vehicle and confirmed account deletion cascade only the affected owner’s rows. The exported v5 schema is in `android/app/schemas`.
+
+## Future business model
 
 | Entity | Candidate authority | Required fields/types | Owner/access | Validation and retention |
 |---|---|---|---|---|

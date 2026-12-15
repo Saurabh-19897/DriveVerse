@@ -30,6 +30,9 @@ data class VehicleDraft(
     val insurancePolicyNumber: String? = null,
     val insuranceStartDate: LocalDate? = null,
     val insuranceExpiryDate: LocalDate? = null,
+    val pucNumber: String? = null,
+    val pucIssueDate: LocalDate? = null,
+    val pucExpiryDate: LocalDate? = null,
 )
 
 data class VehicleProfile(
@@ -54,6 +57,9 @@ data class VehicleProfile(
     val insurancePolicyNumber: String?,
     val insuranceStartDate: LocalDate?,
     val insuranceExpiryDate: LocalDate?,
+    val pucNumber: String? = null,
+    val pucIssueDate: LocalDate? = null,
+    val pucExpiryDate: LocalDate? = null,
 )
 
 sealed interface VehicleValidationResult {

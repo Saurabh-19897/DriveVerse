@@ -197,12 +197,17 @@ interface UserAccountDao {
         VehicleDocumentEntity::class,
         FuelLogEntity::class,
         VehicleDeletionJobEntity::class,
+        ServiceRecordEntity::class,
+        MaintenanceExpenseEntity::class,
+        VehicleReminderEntity::class,
+        ReminderDeliveryEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 abstract class DriveVerseDatabase : RoomDatabase() {
     abstract fun userAccountDao(): UserAccountDao
     abstract fun vehicleDao(): VehicleDao
     abstract fun vehicleM2Dao(): VehicleM2Dao
+    abstract fun vehicleMaintenanceDao(): VehicleMaintenanceDao
 }

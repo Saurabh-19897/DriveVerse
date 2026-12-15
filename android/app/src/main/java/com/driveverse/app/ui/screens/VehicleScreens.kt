@@ -129,6 +129,9 @@ fun VehicleDetailsScreen(
     onOpenDocuments: () -> Unit = {},
     onOpenFuel: () -> Unit = {},
     onOpenOdometer: () -> Unit = {},
+    onOpenServices: () -> Unit = {},
+    onOpenReminders: () -> Unit = {},
+    onOpenExpenses: () -> Unit = {},
 ) {
     var confirmDelete by rememberSaveable(vehicle?.vehicleId) { mutableStateOf(false) }
     if (loading) {
@@ -154,6 +157,9 @@ fun VehicleDetailsScreen(
         OutlinedButton(onClick = onOpenDocuments, modifier = Modifier.fillMaxWidth()) { Text("Vehicle documents") }
         OutlinedButton(onClick = onOpenFuel, modifier = Modifier.fillMaxWidth()) { Text("Fuel log and mileage") }
         OutlinedButton(onClick = onOpenOdometer, modifier = Modifier.fillMaxWidth()) { Text("Odometer history") }
+        OutlinedButton(onClick = onOpenServices, modifier = Modifier.fillMaxWidth()) { Text("Service history") }
+        OutlinedButton(onClick = onOpenReminders, modifier = Modifier.fillMaxWidth()) { Text("Maintenance reminders") }
+        OutlinedButton(onClick = onOpenExpenses, modifier = Modifier.fillMaxWidth()) { Text("Maintenance expenses") }
         OutlinedButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth().testTag("vehicle-delete"), enabled = !busy) {
             Icon(Icons.Default.DeleteOutline, contentDescription = null)
             Text("  Delete vehicle")
@@ -179,6 +185,9 @@ fun VehicleDetailsScreen(
             DetailRow("Insurance policy number", vehicle.insurancePolicyNumber)
             DetailRow("Insurance start", vehicle.insuranceStartDate?.toString())
             DetailRow("Insurance expiry", vehicle.insuranceExpiryDate?.toString())
+            DetailRow("PUC certificate number", vehicle.pucNumber)
+            DetailRow("PUC issue date", vehicle.pucIssueDate?.toString())
+            DetailRow("PUC expiry date", vehicle.pucExpiryDate?.toString())
             Text("DriveVerse does not verify legal or government records.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -186,7 +195,7 @@ fun VehicleDetailsScreen(
         AlertDialog(
             onDismissRequest = { if (!busy) confirmDelete = false },
             title = { Text("Delete ${vehicle.nickname}?") },
-            text = { Text("This removes this vehicle and its associated odometer readings from this device. Other vehicles and accounts are not affected.") },
+            text = { Text("This removes this vehicle and its documents, readings, services, expenses and reminders from this device. Other vehicles and accounts are not affected.") },
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; onDelete() }, enabled = !busy) { Text(if (busy) "Deleting…" else "Delete") }
             },
@@ -247,6 +256,9 @@ fun VehicleFormScreen(
     var policyNumber by rememberSaveable(key) { mutableStateOf(editingVehicle?.insurancePolicyNumber.orEmpty()) }
     var insuranceStart by rememberSaveable(key) { mutableStateOf(editingVehicle?.insuranceStartDate?.toString().orEmpty()) }
     var insuranceExpiry by rememberSaveable(key) { mutableStateOf(editingVehicle?.insuranceExpiryDate?.toString().orEmpty()) }
+    var pucNumber by rememberSaveable(key) { mutableStateOf(editingVehicle?.pucNumber.orEmpty()) }
+    var pucIssue by rememberSaveable(key) { mutableStateOf(editingVehicle?.pucIssueDate?.toString().orEmpty()) }
+    var pucExpiry by rememberSaveable(key) { mutableStateOf(editingVehicle?.pucExpiryDate?.toString().orEmpty()) }
     val parseErrors = remember(key) { mutableStateMapOf<String, String>() }
     fun errorFor(field: String): String? = parseErrors[field] ?: fieldErrors[field]
     val type = typeName.takeIf(String::isNotBlank)?.let { runCatching { VehicleType.valueOf(it) }.getOrNull() }
@@ -308,6 +320,10 @@ fun VehicleFormScreen(
         VehicleInputField("Insurance policy number", policyNumber, { policyNumber = it }, errorFor("insurancePolicyNumber"), "Optional · up to 64 characters")
         VehicleInputField("Insurance start (YYYY-MM-DD)", insuranceStart, { insuranceStart = it }, errorFor("insuranceStartDate"), "Optional")
         VehicleInputField("Insurance expiry (YYYY-MM-DD)", insuranceExpiry, { insuranceExpiry = it }, errorFor("insuranceExpiryDate"), "Optional")
+        Text("PUC details", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        VehicleInputField("PUC certificate number", pucNumber, { pucNumber = it }, errorFor("pucNumber"), "Optional · up to 64 characters")
+        VehicleInputField("PUC issue (YYYY-MM-DD)", pucIssue, { pucIssue = it }, errorFor("pucIssueDate"), "Optional")
+        VehicleInputField("PUC expiry (YYYY-MM-DD)", pucExpiry, { pucExpiry = it }, errorFor("pucExpiryDate"), "Optional")
         Text("These details are user-entered and are not verified against legal or government records.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f), enabled = !busy) { Text("Cancel") }
@@ -349,6 +365,9 @@ fun VehicleFormScreen(
                         insurancePolicyNumber = policyNumber,
                         insuranceStartDate = parseDate(insuranceStart, "insuranceStartDate"),
                         insuranceExpiryDate = parseDate(insuranceExpiry, "insuranceExpiryDate"),
+                        pucNumber = pucNumber,
+                        pucIssueDate = parseDate(pucIssue, "pucIssueDate"),
+                        pucExpiryDate = parseDate(pucExpiry, "pucExpiryDate"),
                     )
                     if (parseErrors.isEmpty()) onSave(draft)
                 },

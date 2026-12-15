@@ -43,6 +43,8 @@ import com.driveverse.app.AppViewModel
 import com.driveverse.app.AccountViewModel
 import com.driveverse.app.VehicleViewModel
 import com.driveverse.app.VehicleM2ViewModel
+import com.driveverse.app.VehicleMaintenanceViewModel
+import com.driveverse.app.ui.screens.VehicleMaintenanceScreen
 import com.driveverse.app.ui.screens.VehicleM2Screen
 import com.driveverse.app.ui.components.BottomDestination
 import com.driveverse.app.ui.components.DriveVerseScaffold
@@ -106,6 +108,7 @@ fun DriveVerseApp(
     accountViewModel: AccountViewModel,
     vehicleViewModel: VehicleViewModel,
     vehicleM2ViewModel: VehicleM2ViewModel,
+    vehicleMaintenanceViewModel: VehicleMaintenanceViewModel,
     modifier: Modifier = Modifier,
     initialNotificationRoute: String? = null,
     onNotificationRouteConsumed: () -> Unit = {},
@@ -140,6 +143,9 @@ fun DriveVerseApp(
         if (target != null && onboardingComplete != null) {
             if (onboardingComplete == true && target in setOf("home", "vehicles", "trips")) {
                 navController.navigateTopLevel(target)
+            } else if (onboardingComplete == true && target.matches(Regex("vehicles/[0-9a-f-]{36}/manage/reminders"))) {
+                navController.navigateTopLevel("vehicles")
+                navController.navigate(target)
             }
             onNotificationRouteConsumed()
         }
@@ -253,6 +259,9 @@ fun DriveVerseApp(
                     onOpenDocuments = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "documents")) },
                     onOpenFuel = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "fuel")) },
                     onOpenOdometer = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "odometer")) },
+                    onOpenServices = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "services")) },
+                    onOpenReminders = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "reminders")) },
+                    onOpenExpenses = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "expenses")) },
                 )
             }
             composable(
@@ -283,11 +292,13 @@ fun DriveVerseApp(
                     navArgument("section") { type = NavType.StringType },
                 ),
             ) { entry ->
-                VehicleM2Screen(
-                    vehicleId = entry.arguments?.getString("vehicleId").orEmpty(),
-                    section = entry.arguments?.getString("section").orEmpty(),
-                    viewModel = vehicleM2ViewModel,
-                )
+                val id = entry.arguments?.getString("vehicleId").orEmpty()
+                val section = entry.arguments?.getString("section").orEmpty()
+                if (section in setOf("services", "reminders", "expenses")) {
+                    VehicleMaintenanceScreen(id, section, vehicleMaintenanceViewModel) {
+                        navController.navigate(DriveVerseDestination.VehicleEdit.createRoute(id))
+                    }
+                } else VehicleM2Screen(id, section, vehicleM2ViewModel)
             }
             composable(DriveVerseDestination.Trips.route) { TripsScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }
             composable(DriveVerseDestination.Convoy.route) { ConvoyScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }

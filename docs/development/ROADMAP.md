@@ -1,6 +1,6 @@
 # Dependency-Aware Development Roadmap
 
-Implementation is authorized one phase at a time by this roadmap and explicit project-owner instructions. Phase 03 local integration and Phase 04 USR-001–USR-012 are complete. Phase 05 M0 is approved and M1 and M2 passed. VEH-009–VEH-014 and later business functionality remain unauthorized. Security, privacy, offline support and tests are gates throughout.
+Implementation is authorized one phase at a time by this roadmap and explicit project-owner instructions. Phase 03 local integration and Phase 04 USR-001–USR-012 are complete. Phase 05 M0 is approved and M1 and M2 passed. M3 passed for VEH-009–VEH-013 on 2026-12-15. VEH-014 and later business functionality remain unauthorized. Security, privacy, offline support and tests are gates throughout.
 
 ## Phase 01 — Documentation and repository foundation
 
@@ -45,12 +45,16 @@ Implementation is authorized one phase at a time by this roadmap and explicit pr
 
 - **Objectives:** Local-only vehicle profiles, UID isolation, initial odometer persistence and account cleanup.
 - **Dependencies:** Completed Phases 02–04; Room v2 account/profile schema; active Firebase Auth session.
-- **Milestones:** M0 approved requirements/design (complete); M1 VEH-001–VEH-004 only; M2 VEH-005–VEH-008 documents, fuel logs, mileage and odometer; M3 VEH-009–VEH-012 service and reminders; M4 VEH-013–VEH-014 expenses/history/statistics. M3–M4 require separate authorization.
+- **Milestones:** M0 approved requirements/design (complete); M1 VEH-001–VEH-004 only; M2 VEH-005–VEH-008 documents, fuel logs, mileage and odometer; M3 VEH-009–VEH-013 service, reminders and maintenance expenses; M4 VEH-014 history/statistics. M4 requires separate authorization.
 - **M1 deliverables:** Non-destructive Room v2→v3 migration; owner-scoped vehicle and minimum odometer entities; domain validation; repository/Hilt; garage/add/edit/detail/delete and Home garage integration; offline local CRUD; profile-cascade account cleanup preserving Phase 04 recovery; tests.
 - **Not in scope:** Vehicle cloud paths, Firebase Storage, Supabase vehicle uploads, cross-device synchronization, cloud backup/export, service/reminder/expense/statistics behavior, or any VEH-009–VEH-014 implementation.
 - **Entry criteria:** M0 decisions approved; Phase 04 complete; no unresolved product decision blocking VEH-001–VEH-004; preserve existing user/device test data.
 - **Exit criteria:** VEH-001–VEH-004 evidence; populated v2→v3 migration preserves Phase 04 data; transactional initial odometer; owner-scoped CRUD; sign-out/account-switch isolation; target-account deletion cascade and existing deletion recovery; tests/build/lint results recorded. No PASS without evidence.
-- **Status (2026-12-15): IN PROGRESS; M1 and M2 GO.** VEH-001–VEH-008 passed their scoped verification gates. M2 passed 46 JVM tests, 33 selected device tests, 5 temporary device checks and 6 Firebase Emulator assertions. Build and lint passed. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md). VEH-009–VEH-014 remain NOT STARTED and unauthorized.
+- **Status (2026-12-15): IN PROGRESS; M1, M2 and M3 GO.** VEH-001–VEH-008 passed their scoped verification gates. M2 passed 46 JVM tests, 33 selected device tests, 5 temporary device checks and 6 Firebase Emulator assertions. Build and lint passed. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md). VEH-009–VEH-013 PASS under M3 authorization. VEH-014 remains NOT STARTED and unauthorized.
+
+### M3 verification closure — 2026-12-15
+
+M3 **GO** for VEH-009–VEH-013. The final scoped automated checks passed 113/113, with device notification, lifecycle, offline and account-isolation evidence. Build and lint passed. See [M3 verification](../testing/PHASE_05_M3_VERIFICATION.md) for limitations and historical exclusions. M4 remains unauthorized.
 
 ## Phase 06 — Trip planning and maps
 

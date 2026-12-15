@@ -179,7 +179,7 @@ class VehicleScreensTest {
 
         composeRule.onNodeWithTag("vehicle-delete").performClick()
         composeRule.onNodeWithText("Delete Test car?").assertIsDisplayed()
-        composeRule.onNodeWithText("This removes this vehicle and its associated odometer readings from this device. Other vehicles and accounts are not affected.").assertIsDisplayed()
+        composeRule.onNodeWithText("This removes this vehicle and its documents, readings, services, expenses and reminders from this device. Other vehicles and accounts are not affected.").assertIsDisplayed()
         assertEquals(false, deleteRequested)
         composeRule.onNodeWithText("Delete", useUnmergedTree = true).performClick()
         assertEquals(true, deleteRequested)

@@ -24,3 +24,7 @@ Current Phase 03 rules deny the root and every business path. The sole exception
 
 ## Supabase Phase 03
 Supabase direct client storage access is denied for the five DriveVerse private buckets by a restrictive policy. Edge Functions verify Firebase JWT signature, issuer, audience, expiration, UID and owner-hash path; authenticated requests also check Firebase account existence and disabled state. When Identity Platform returns `validSince`, the request compares Firebase ID-token `auth_time` (seconds) to that revocation boundary (seconds) and rejects strictly older sessions. An omitted `disabled` field follows Firebase Admin's enabled default, and omitted `validSince` means no revocation boundary is recorded; malformed present values fail closed. The Identity Toolkit OAuth access token used for this lookup is cached in memory for four minutes, but account state is checked on every request. The rate-limit event table and RPC are server-only. The development notification sender reads the caller's token records with their Firebase ID token under the UID rule; the service account has no RTDB scope. No trip membership/file sharing policy is implemented.
+
+## Phase 05 M3 access
+
+Room foreign keys bind services, expenses and reminders to the same owner and vehicle. Repository operations look up records using the current authenticated UID. A notification route carries an opaque vehicle ID and is checked again when opened. Sign-out and account switching remove visible vehicle notices. Vehicle and confirmed account deletion remove only the affected records.
