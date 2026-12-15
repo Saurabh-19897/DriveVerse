@@ -42,6 +42,8 @@ import androidx.navigation.navOptions
 import com.driveverse.app.AppViewModel
 import com.driveverse.app.AccountViewModel
 import com.driveverse.app.VehicleViewModel
+import com.driveverse.app.VehicleM2ViewModel
+import com.driveverse.app.ui.screens.VehicleM2Screen
 import com.driveverse.app.ui.components.BottomDestination
 import com.driveverse.app.ui.components.DriveVerseScaffold
 import com.driveverse.app.ui.components.DriveVerseTopAppBar
@@ -78,6 +80,9 @@ sealed class DriveVerseDestination(val route: String) {
         const val ARG_VEHICLE_ID = "vehicleId"
         fun createRoute(vehicleId: String): String = "vehicles/${URLEncoder.encode(vehicleId, StandardCharsets.UTF_8.name())}/edit"
     }
+    data object VehicleManage : DriveVerseDestination("vehicles/{vehicleId}/manage/{section}") {
+        fun createRoute(id: String, section: String) = "vehicles/${URLEncoder.encode(id, StandardCharsets.UTF_8.name())}/manage/$section"
+    }
     data object Module : DriveVerseDestination("module/{moduleId}") {
         const val ARG_MODULE_ID = "moduleId"
         fun createRoute(moduleId: String): String =
@@ -100,6 +105,7 @@ fun DriveVerseApp(
     viewModel: AppViewModel,
     accountViewModel: AccountViewModel,
     vehicleViewModel: VehicleViewModel,
+    vehicleM2ViewModel: VehicleM2ViewModel,
     modifier: Modifier = Modifier,
     initialNotificationRoute: String? = null,
     onNotificationRouteConsumed: () -> Unit = {},
@@ -113,6 +119,7 @@ fun DriveVerseApp(
         DriveVerseDestination.VehicleAdd.route,
         DriveVerseDestination.VehicleDetails.route,
         DriveVerseDestination.VehicleEdit.route,
+        DriveVerseDestination.VehicleManage.route,
     )
     val showTopBar = showBottomBar || showVehicleTopBar
     val vehicleState by vehicleViewModel.state.collectAsState()
@@ -152,6 +159,7 @@ fun DriveVerseApp(
                         DriveVerseDestination.VehicleAdd.route -> "Add vehicle"
                         DriveVerseDestination.VehicleDetails.route -> "Vehicle details"
                         DriveVerseDestination.VehicleEdit.route -> "Edit vehicle"
+                        DriveVerseDestination.VehicleManage.route -> "Vehicle management"
                         else -> "DriveVerse"
                     },
                     canNavigateBack = currentRoute == DriveVerseDestination.Module.route || showVehicleTopBar,
@@ -242,6 +250,9 @@ fun DriveVerseApp(
                         if (vehicleViewModel.deleteVehicle(vehicleId) is VehicleResult.Success) navController.popBackStack()
                     } },
                     onBack = { navController.popBackStack() },
+                    onOpenDocuments = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "documents")) },
+                    onOpenFuel = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "fuel")) },
+                    onOpenOdometer = { navController.navigate(DriveVerseDestination.VehicleManage.createRoute(vehicleId, "odometer")) },
                 )
             }
             composable(
@@ -263,6 +274,19 @@ fun DriveVerseApp(
                         if (vehicleViewModel.updateVehicle(vehicleId, draft) is VehicleResult.Success) navController.popBackStack()
                     } },
                     onCancel = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = DriveVerseDestination.VehicleManage.route,
+                arguments = listOf(
+                    navArgument("vehicleId") { type = NavType.StringType },
+                    navArgument("section") { type = NavType.StringType },
+                ),
+            ) { entry ->
+                VehicleM2Screen(
+                    vehicleId = entry.arguments?.getString("vehicleId").orEmpty(),
+                    section = entry.arguments?.getString("section").orEmpty(),
+                    viewModel = vehicleM2ViewModel,
                 )
             }
             composable(DriveVerseDestination.Trips.route) { TripsScreen(onOpenModule = { navController.navigate(DriveVerseDestination.Module.createRoute(it)) }) }

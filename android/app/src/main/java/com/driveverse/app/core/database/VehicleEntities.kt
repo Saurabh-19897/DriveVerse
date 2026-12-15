@@ -66,8 +66,8 @@ data class VehicleEntity(
         ),
     ],
     indices = [
-        Index(value = ["owner_uid", "vehicle_id", "recorded_at_ms"]),
-        Index(value = ["owner_uid", "vehicle_id", "source"], unique = true),
+        Index(value = ["owner_uid", "vehicle_id", "recorded_at_ms"], unique = true),
+        Index(value = ["owner_uid", "vehicle_id", "reading_id"], unique = true),
     ],
 )
 data class OdometerReadingEntity(
@@ -93,6 +93,7 @@ interface VehicleDao {
             ORDER BY o.recorded_at_ms DESC, o.reading_id DESC LIMIT 1
         ) AS latest_odometer_tenths_km
         FROM vehicles AS v WHERE v.owner_uid = :ownerUid
+        AND NOT EXISTS (SELECT 1 FROM vehicle_deletion_jobs j WHERE j.owner_uid = :ownerUid AND j.vehicle_id = v.vehicle_id)
         ORDER BY v.updated_at_ms DESC, v.vehicle_id ASC""",
     )
     fun observeVehicles(ownerUid: String): Flow<List<VehicleWithLatestOdometer>>
@@ -103,11 +104,13 @@ interface VehicleDao {
             WHERE o.owner_uid = :ownerUid AND o.vehicle_id = v.vehicle_id
             ORDER BY o.recorded_at_ms DESC, o.reading_id DESC LIMIT 1
         ) AS latest_odometer_tenths_km
-        FROM vehicles AS v WHERE v.owner_uid = :ownerUid AND v.vehicle_id = :vehicleId LIMIT 1""",
+        FROM vehicles AS v WHERE v.owner_uid = :ownerUid AND v.vehicle_id = :vehicleId
+        AND NOT EXISTS (SELECT 1 FROM vehicle_deletion_jobs j WHERE j.owner_uid = :ownerUid AND j.vehicle_id = v.vehicle_id) LIMIT 1""",
     )
     fun observeVehicle(ownerUid: String, vehicleId: String): Flow<VehicleWithLatestOdometer?>
 
-    @Query("SELECT * FROM vehicles WHERE owner_uid = :ownerUid AND vehicle_id = :vehicleId LIMIT 1")
+    @Query("""SELECT * FROM vehicles WHERE owner_uid = :ownerUid AND vehicle_id = :vehicleId
+        AND NOT EXISTS (SELECT 1 FROM vehicle_deletion_jobs j WHERE j.owner_uid = :ownerUid AND j.vehicle_id = :vehicleId) LIMIT 1""")
     suspend fun getVehicle(ownerUid: String, vehicleId: String): VehicleEntity?
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -124,6 +127,18 @@ interface VehicleDao {
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertOdometerReading(reading: OdometerReadingEntity)
+
+    @Query("SELECT * FROM odometer_readings WHERE owner_uid = :ownerUid AND vehicle_id = :vehicleId ORDER BY recorded_at_ms")
+    fun observeReadings(ownerUid: String, vehicleId: String): Flow<List<OdometerReadingEntity>>
+
+    @Query("UPDATE odometer_readings SET reading_tenths_km = :value, recorded_at_ms = :time WHERE owner_uid = :ownerUid AND vehicle_id = :vehicleId AND reading_id = :id")
+    suspend fun updateReading(ownerUid: String, vehicleId: String, id: String, value: Long, time: Long): Int
+
+    @Query("UPDATE odometer_readings SET source = :source WHERE owner_uid = :ownerUid AND vehicle_id = :vehicleId AND reading_id = :id")
+    suspend fun setReadingSource(ownerUid: String, vehicleId: String, id: String, source: String): Int
+
+    @Query("DELETE FROM odometer_readings WHERE owner_uid = :ownerUid AND vehicle_id = :vehicleId AND reading_id = :id")
+    suspend fun deleteReading(ownerUid: String, vehicleId: String, id: String): Int
 
     @Transaction
     suspend fun insertVehicleWithInitialOdometer(vehicle: VehicleEntity, reading: OdometerReadingEntity?) {

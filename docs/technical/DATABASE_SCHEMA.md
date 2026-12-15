@@ -42,6 +42,19 @@ The current odometer display is derived from the latest canonical reading; M1 ad
 
 ## Vehicle security and configuration boundary
 
+### M2 local schema — Room v4
+
+The non-destructive v3→v4 migration rebuilds `odometer_readings` to allow INITIAL, STANDALONE and FUEL sources and preserves existing rows. The owner/vehicle/timestamp key is unique. A second unique owner/vehicle/reading key supports the fuel relationship. The v1→v2→v3→v4 migration chain remains registered without destructive fallback.
+
+| Table | Fields and relationships |
+|---|---|
+| `vehicle_documents` | Opaque document ID, owner UID, vehicle ID, category, display name, MIME, byte size, READY/DELETING state and creation time. Composite owner/vehicle FK cascades on vehicle deletion. Files are derived from opaque IDs and a hashed owner directory. |
+| `fuel_logs` | Opaque log ID, owner UID, vehicle ID, refuelling time, fuel type, unit, quantity in thousandths, cost in currency minor units, ISO currency, full indicator, optional reading ID, station and notes. Unique owner/vehicle/time and owner/vehicle/reading indexes. The composite vehicle FK cascades. The canonical reading FK is immediate, and fuel edits unlink and relink the reading in one transaction. |
+| `odometer_readings` | Reading ID, owner UID, vehicle ID, tenths of km, recorded time and source. A matching time and value reuses the canonical reading. A fuel-only reading is removed when its source is removed; INITIAL and standalone readings are retained. Linked readings cannot be edited or deleted directly. |
+| `vehicle_deletion_jobs` | Owner UID and vehicle ID form the primary key and composite vehicle FK. A confirmed deletion records a job before unlinking files. The next authenticated garage load resumes the job; deleting the vehicle cascades the job. |
+
+Current odometer and mileage are derived from source rows. Fuel edits and deletion, including changes to linked readings, run in a Room transaction. Schema exports are in `android/app/schemas`.
+
 No Firebase rule/configuration update is required: existing RTDB rules remain default-deny for business data. No Storage bucket or Supabase integration is used for vehicles/documents. Existing profile-photo private storage remains unrelated. Future local document files are app-private and unencrypted at the app layer by approval; sandboxing/OS protection has limits on rooted/compromised or unlocked devices, and flash deletion is not guaranteed physical erasure. Backup remains disabled. See [Phase 05 design](PHASE_05_VEHICLE_MANAGEMENT.md) for complete fields, lifecycle and later entities.
 
 ## Future business model (not implemented except Phase 04 account records above)

@@ -1,5 +1,9 @@
 # Functional and Negative Test Cases
 
+## Phase 05 M2 executable coverage
+
+The M2 implementation adds JVM tests in `VehicleM2RulesTest`, Room and document lifecycle tests in `VehicleM2RepositoryTest`, and Compose tests in `VehicleM2ScreensTest`. The Room suite covers the v3→v4 migration, owner isolation, file reconciliation, exact size boundaries, missing files, foreign-key rollback, fuel/odometer relationships and confirmed disposable-account cleanup. The existing migration suite exercises the historical chain. The Samsung also passed picker, offline CRUD, restart and local Auth emulator lifecycle checks. See [M2 verification](PHASE_05_M2_VERIFICATION.md) for execution results and limits. Catalogue procedures retain their own execution status.
+
 Every case starts at **NOT RUN**. These are specifications, not execution evidence. Two cases are defined for each of 177 features, plus cross-cutting cases.
 
 ## Phase 05 supplemental verification cases
@@ -12,7 +16,7 @@ These cross-cutting cases complement the requirement-specific `TST-013–TST-026
 | P05-LIFE-001 | VEH-001/004 | Repository + Room/instrumentation: use synthetic UID A/B; verify scoped list/get/update/delete, edited route ID, signed-out denial, sign-out row retention, same-UID restoration, account switch with no stale flow/UI state, and offline CRUD/reopen. | PASS |
 | P05-DELETE-001 | VEH-001 | Room/account lifecycle integration: delete only synthetic account A through the existing account deletion data cleanup; assert A profile/vehicle/initial odometer removal, B rows retained, and retry/recovery behavior unchanged. | PASS |
 | P05-UI-001 | VEH-001–004 | Compose/navigation instrumentation: empty/list garage, type selection, add/edit/details, validation feedback, delete confirmation and Home garage state; a guessed foreign ID must not render data. | PASS |
-| P05-DOC-001 | VEH-005 | Future milestone only: picker, actual content/type/size validation, interrupted import/orphan cleanup and owner isolation; this is NOT M1 scope and must not be implemented during M1. | NOT RUN |
+| P05-DOC-001 | VEH-005 | System picker, actual content/type/size validation, interrupted import/orphan cleanup and owner isolation. M2 component evidence is in the verification report. | NOT RUN as a standalone procedure |
 | P05-REG-001 | Phase 02–04 | Run relevant auth, profile, navigation, account deletion, notification preference and account-isolation regressions; report each command and actual result; no test account deletion without synthetic identity confirmation. | PASS — M1 local scope |
 
 M1 execution evidence is in [M1 verification](PHASE_05_M1_VERIFICATION.md). Supplemental PASS results cover the local M1 scope. Requirement-specific catalogue rows below retain their original NOT RUN status unless the complete procedure was executed; the report identifies the executed component tests. No Firebase Console or live service mutation was required.

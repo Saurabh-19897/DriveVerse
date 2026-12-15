@@ -1,8 +1,12 @@
 # Test Strategy
 
+## Phase 05 M2 verification
+
+M2 covers VEH-005–VEH-008. JVM tests exercise exact numeric validation, full-to-full intervals, compatible averages and best values, and chronological checks. Room instrumentation exercises actual migration, owner-scoped CRUD, canonical reading links, transaction rollback, document validation, file reconciliation and disposable account cleanup. Compose tests cover category and deletion confirmation, fuel forms and linked odometer restrictions. The Samsung checks include the system picker, offline CRUD, process restart and local Auth emulator account deletion. M2 passed. Execution results and limits are recorded in [M2 verification](PHASE_05_M2_VERIFICATION.md). Phase 05 remains IN PROGRESS.
+
 ## Phase 05 M1 closure — 2026-12-15
 
-**GO** for VEH-001–VEH-004. Final selected checks: 39/39 JVM, 27/27 device instrumentation and 6/6 Firebase Emulator assertions; debug build and lint passed (0 errors, 7 warnings). Offline and disposable-account lifecycle checks passed. See [M1 verification](PHASE_05_M1_VERIFICATION.md) for commands, evidence and limitations. Phase 05 remains IN PROGRESS; M2–M4 are unauthorized.
+**GO** for VEH-001–VEH-004. Final selected checks: 39/39 JVM, 27/27 device instrumentation and 6/6 Firebase Emulator assertions; debug build and lint passed (0 errors, 7 warnings). Offline and disposable-account lifecycle checks passed. See [M1 verification](PHASE_05_M1_VERIFICATION.md) for commands, evidence and limitations. Phase 05 remains IN PROGRESS. M2 VEH-005–VEH-008 is authorized; M3–M4 remain unauthorized.
 
 No suite was run in Phase 01.
 

@@ -33,6 +33,8 @@
 - [Test strategy](testing/TEST_STRATEGY.md)
 - [Test cases](testing/TEST_CASES.md)
 - [Phase 04 authentication test cases](testing/PHASE_04_TEST_CASES.md)
+- [Phase 05 M1 verification](testing/PHASE_05_M1_VERIFICATION.md)
+- [Phase 05 M2 verification](testing/PHASE_05_M2_VERIFICATION.md)
 - [Traceability](testing/REQUIREMENTS_TRACEABILITY_MATRIX.md)
 - [Demo](testing/DEMO_SCENARIOS.md)
 - [Roadmap](development/ROADMAP.md)
@@ -46,4 +48,4 @@
 
 See repository [README](../README.md) and [AGENTS.md](../AGENTS.md) for constraints.
 
-Current phase: Phase 04 is **COMPLETE** for USR-001–USR-012. Phase 05 is **IN PROGRESS**; M1 VEH-001–VEH-004 passed on 2026-12-15. VEH-005–VEH-014 remain NOT STARTED and unauthorized. See [M1 verification](testing/PHASE_05_M1_VERIFICATION.md), [Phase 05 design](technical/PHASE_05_VEHICLE_MANAGEMENT.md), [roadmap](development/ROADMAP.md), and [progress](development/PROGRESS.md).
+Current phase: Phase 04 is **COMPLETE** for USR-001–USR-012. Phase 05 is **IN PROGRESS**. M1 and M2 VEH-001–VEH-008 passed on 2026-12-15. VEH-009–VEH-014 remain NOT STARTED and unauthorized. See [M1 verification](testing/PHASE_05_M1_VERIFICATION.md), [M2 verification](testing/PHASE_05_M2_VERIFICATION.md), [Phase 05 design](technical/PHASE_05_VEHICLE_MANAGEMENT.md), [roadmap](development/ROADMAP.md), and [progress](development/PROGRESS.md).

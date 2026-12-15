@@ -160,7 +160,7 @@ As a DriveVerse user, I want to vehicle history and statistics so that I can man
 
 ### Approved VEH acceptance details
 
-The generic story template above is refined by the following requirements and [approved Phase 05 design](../technical/PHASE_05_VEHICLE_MANAGEMENT.md). M1 VEH-001–VEH-004 passed on 2026-12-15; see [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md). VEH-005–VEH-014 remain NOT STARTED and unauthorized.
+The generic story template above is refined by the following requirements and [approved Phase 05 design](../technical/PHASE_05_VEHICLE_MANAGEMENT.md). M1 and M2 VEH-001–VEH-008 passed on 2026-12-15. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md). VEH-009–VEH-014 remain NOT STARTED and unauthorized.
 
 - **VEH-001:** Authenticated users can create, list, edit and delete multiple local vehicles. Only type and trimmed nickname (1–60 characters) are required. Nicknames need not be unique; there is no arbitrary count cap. CRUD remains usable offline with a valid session. Sign-out hides but retains the current UID's rows, returning to the same UID restores them, switching UID clears stale state, and account deletion removes only the target UID's vehicles and odometer rows.
 - **VEH-002:** CAR and MOTORCYCLE are supported. Car fuels are petrol, diesel, LPG, CNG, hybrid, electric and other; motorcycle fuels are petrol, electric and other. Inapplicable fuel/type values are rejected before save.

@@ -6,6 +6,9 @@ import com.driveverse.app.core.data.auth.AndroidGoogleCredentialProvider
 import com.driveverse.app.core.data.auth.GoogleCredentialProvider
 import com.driveverse.app.core.data.account.RoomUserAccountRepository
 import com.driveverse.app.core.data.vehicle.RoomVehicleRepository
+import com.driveverse.app.core.data.vehicle.RoomVehicleM2Repository
+import com.driveverse.app.core.data.vehicle.VehicleDocumentViewer
+import com.driveverse.app.core.domain.vehicle.VehicleM2Repository
 import com.driveverse.app.core.data.account.AccountDeletionConfirmationJournal
 import com.driveverse.app.core.data.account.SharedPreferencesAccountDeletionConfirmationJournal
 import com.driveverse.app.core.data.notifications.FirebaseDeviceTokenRepository
@@ -44,6 +47,8 @@ abstract class IntegrationBindings {
     @Binds abstract fun bindRoleClaimProvisioner(implementation: SupabaseRoleClaimProvisioner): SupabaseIdentityClaimProvisioner
     @Binds abstract fun bindUserAccountRepository(implementation: RoomUserAccountRepository): UserAccountRepository
     @Binds abstract fun bindVehicleRepository(implementation: RoomVehicleRepository): VehicleRepository
+    @Binds abstract fun bindVehicleM2Repository(implementation: RoomVehicleM2Repository): VehicleM2Repository
+    @Binds abstract fun bindVehicleDocumentViewer(implementation: RoomVehicleM2Repository): VehicleDocumentViewer
     @Binds abstract fun bindAccountDeletionConfirmationJournal(
         implementation: SharedPreferencesAccountDeletionConfirmationJournal,
     ): AccountDeletionConfirmationJournal

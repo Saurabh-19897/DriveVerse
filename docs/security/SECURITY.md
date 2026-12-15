@@ -2,7 +2,7 @@
 
 Protect accounts, membership, location, vehicles, documents, contacts and communications from malicious clients, outsiders, replay, guessed invitations, lost devices, compromised dependencies and outages. Phase 04 implements local account/profile controls for USR-001–USR-012; it does not open trip/business database paths or claim live cloud deployment or end-to-end live security verification.
 
-Phase 05 M0 is approved; M1 (VEH-001–VEH-004) is authorized for local Room implementation only. Derive owner UID from Firebase Auth session at repository boundary, scope every DAO operation by UID and vehicle ID, clear prior-account UI state on sign-out/switch, and rely on owner/vehicle foreign-key cascades for data cleanup. No vehicle RTDB path, Firebase Storage, Supabase upload, backup/export, or synchronization is permitted. VEH-005–VEH-014 remain unimplemented and unauthorized.
+Phase 05 M1 and M2 are authorized for VEH-001–VEH-008. Derive owner UID from Firebase Auth at the repository boundary, scope DAO operations by UID and vehicle ID, and clear prior-account UI state on sign-out or switch. M2 documents use opaque filenames in app-private owner-scoped directories. The in-app viewer checks ownership before rendering. Pending deletion and orphan reconciliation recover interrupted file operations. No vehicle RTDB path, Firebase Storage, Supabase upload, backup/export, or synchronization is permitted. VEH-009–VEH-014 remain unauthorized.
 
 ## Required controls
 - Firebase Auth identifies a user; client config is public, not authorization. Local Android configuration defaults debug to the Firebase demo emulators and release to disabled until explicit opt-in.

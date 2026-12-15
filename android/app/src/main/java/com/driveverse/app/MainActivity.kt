@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
     private val viewModel: AppViewModel by viewModels()
     private val accountViewModel: AccountViewModel by viewModels()
     private val vehicleViewModel: VehicleViewModel by viewModels()
+    private val vehicleM2ViewModel: VehicleM2ViewModel by viewModels()
     private var notificationRoute by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
                     viewModel = viewModel,
                     accountViewModel = accountViewModel,
                     vehicleViewModel = vehicleViewModel,
+                    vehicleM2ViewModel = vehicleM2ViewModel,
                     initialNotificationRoute = notificationRoute,
                     onNotificationRouteConsumed = { notificationRoute = null },
                 )

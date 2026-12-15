@@ -3,6 +3,7 @@ package com.driveverse.app.core.data.account
 import android.content.Context
 import com.driveverse.app.core.data.notifications.DeviceTokenCleanupResult
 import com.driveverse.app.core.data.notifications.DeviceTokenRepository
+import com.driveverse.app.core.data.vehicle.VehicleDocumentFiles
 import com.driveverse.app.core.database.AccountDeletionJobEntity
 import com.driveverse.app.core.database.UserAccountDao
 import com.driveverse.app.core.domain.auth.AuthFailureCode
@@ -12,6 +13,8 @@ import com.driveverse.app.core.domain.storage.CloudStorageRepository
 import com.driveverse.app.core.domain.storage.PrivateAssetReference
 import com.driveverse.app.core.domain.storage.PrivateStorageKind
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.security.MessageDigest
@@ -43,6 +46,7 @@ class AccountDeletionCoordinator @Inject constructor(
     private val deviceTokenRepository: DeviceTokenRepository,
     private val confirmationJournal: AccountDeletionConfirmationJournal,
     @ApplicationContext private val context: Context,
+    private val documentFiles: VehicleDocumentFiles,
 ) {
     suspend fun deleteCurrentAccount(): AccountDeletionResult {
         val user = authRepository.currentUser()
@@ -126,8 +130,13 @@ class AccountDeletionCoordinator @Inject constructor(
     }
 
     private suspend fun finishLocalCleanup(ownerUid: String): AccountDeletionResult = try {
-        clearPhotoCache(ownerUid)
-        accountDao.deleteAccountData(ownerUid)
+        withContext(Dispatchers.IO) {
+            documentFiles.locked {
+                clearPhotoCache(ownerUid)
+                documentFiles.deleteOwner(ownerUid)
+                accountDao.deleteAccountData(ownerUid)
+            }
+        }
         runCatching { confirmationJournal.clearConfirmedDeletion(ownerUid) }
         AccountDeletionResult.Deleted
     } catch (error: CancellationException) {

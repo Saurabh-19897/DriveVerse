@@ -1,6 +1,6 @@
 # Phase 05 Vehicle Management — Approved M0 Design
 
-**M0 decisions:** Approved by the project owner on 2026-12-14. **Current status:** Phase 05 IN PROGRESS; M1 VEH-001–VEH-004 PASS on 2026-12-15. VEH-005–VEH-014 remain NOT STARTED and unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md).
+**M0 decisions:** Approved by the project owner on 2026-12-14. **Current status:** Phase 05 IN PROGRESS; M1 and M2 VEH-001–VEH-008 PASS on 2026-12-15. VEH-009–VEH-014 remain unauthorized. See [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md) and [M2 verification](../testing/PHASE_05_M2_VERIFICATION.md).
 
 ## Architecture and ownership
 
@@ -69,6 +69,8 @@ For compatible unit/type intervals, use full-to-full calculation. Start at a ful
 
 Never combine incompatible types or units in an interval or aggregate. A fuel-type/unit change breaks the interval; show insufficient data until a compatible full-to-full baseline exists. Missing or invalid readings, non-increasing endpoints, inconsistent intermediate readings, zero quantity, or insufficient data produce no result. A partial fill alone produces no mileage result. The example 10,000 km, 10 L partial, then 10,600 km and 20 L full yields 20 km/L.
 
+For each compatible type and unit, the average uses total valid distance divided by total valid fuel. The best value is the highest valid interval ratio. Compare ratios before rounding and display values to one decimal place.
+
 ### Odometer — VEH-008
 
 `odometer_readings` is the canonical dated history. Reject negative or decreasing readings. Historical corrections are accepted only when they remain consistent with adjacent readings. Fuel/service entries later reference or create a canonical reading rather than storing a competing current value. Updates/deletes recalculate derived values; avoid duplicate same-event readings.
@@ -123,7 +125,7 @@ Requirement-specific steps and expected results for TST-013–TST-026 and TST-19
 2. **Domain and schema:** Implemented and verified: validation, Room v3 entities, non-destructive v2→v3 migration and schema export.
 3. **Repository/lifecycle:** Implemented and verified: Auth-derived UID, owner-filtered reads/writes, transactional initial reading, selective deletion and profile cascade.
 4. **Compose/navigation:** Implemented and verified: garage, add/edit/detail, delete confirmation, typed routes, Home garage and signed-out/error states.
-5. **Regression/report:** M1 GO on 2026-12-15. 39 JVM tests, 27 selected device tests and 6 Firebase Emulator assertions passed; build and lint passed. See [verification](../testing/PHASE_05_M1_VERIFICATION.md). M2–M4 remain unauthorized.
+5. **Regression/report:** M1 GO on 2026-12-15. 39 JVM tests, 27 selected device tests and 6 Firebase Emulator assertions passed; build and lint passed. See [verification](../testing/PHASE_05_M1_VERIFICATION.md). M2 was subsequently authorized separately. M3–M4 remain unauthorized.
 
 ## M0 documentation updates completed
 
@@ -133,4 +135,14 @@ Requirement-specific steps and expected results for TST-013–TST-026 and TST-19
 - `NOTIFICATION_SYSTEM.md`, `OFFLINE_SYNC.md`, `DATA_RETENTION.md`, `SECURITY.md`, `ACCESS_CONTROL.md`: local-only records/files, reminder policy, deletion, and encryption limits.
 - Canonical roadmap/progress, docs index, README, changelog, AGENTS, and legacy roadmap: M1 authorization and current status, no-export Phase 05 wording, and clarification that vehicle cloud buckets are unused.
 
-VEH-001–VEH-004 passed the M1 gates recorded in [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md). VEH-005–VEH-014 remain NOT STARTED; M2–M4 require separate authorization.
+VEH-001–VEH-004 passed the M1 gates recorded in [M1 verification](../testing/PHASE_05_M1_VERIFICATION.md). The M2 authorization covers VEH-005–VEH-008. M3 and M4 remain unauthorized.
+
+## M2 local implementation
+
+Room v4 preserves the existing INITIAL readings and adds document and fuel tables. Odometer readings have a unique owner/vehicle/timestamp and an owner/vehicle/reading key. A fuel log may reference one canonical reading through an immediate composite foreign key. An identical timestamp and value reuses the reading. A fuel-only reading is removed when its fuel log is deleted or its reading changes. Standalone and INITIAL readings survive fuel deletion. Linked readings are edited through their source; INITIAL readings cannot be deleted. Changes are validated against surrounding readings in a Room transaction.
+
+Documents are copied from the system picker to a temporary file under the app-private, hashed owner directory and opaque vehicle/document IDs. The app checks MIME, signature, size and readability before an atomic rename and metadata insertion. Files have no public URL or persisted source URI. The in-app viewer reads the private file after an ownership check. Deletion marks metadata pending before unlinking. Opening the vehicle management screen reconciles pending deletions, temporary files and unreferenced files for the active owner. Vehicle deletion removes that vehicle's files before its database cascade. Confirmed account deletion removes the target owner's files before local cascade, retaining the Phase 04 retry journal on failure.
+
+Fuel quantities use integer thousandths and costs use integer ISO currency minor units. New entries match the configured vehicle fuel when present. Historical entries retain their type and unit. CNG uses kilograms, liquid fuels use litres, and Other requires an explicit supported unit and has no mileage calculation. Electric vehicles cannot have fuel logs. Timestamp uniqueness prevents duplicate submissions. Mileage is derived from compatible full-to-full intervals, including partial fills and the ending fill. Averages sum distance and fuel within each compatible type/unit group. Best values compare interval ratios before rounding to one decimal. Invalid or insufficient intervals produce no result.
+
+The Vehicle Details screen links to Documents, Fuel log and mileage, and Odometer history. Each section uses the active account's local records and remains available offline with an authenticated session. Service records, reminders, expense management and the statistics dashboard remain outside M2.

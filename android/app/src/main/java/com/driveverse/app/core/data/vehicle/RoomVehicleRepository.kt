@@ -6,6 +6,9 @@ import com.driveverse.app.core.database.UserProfileEntity
 import com.driveverse.app.core.database.VehicleDao
 import com.driveverse.app.core.database.VehicleEntity
 import com.driveverse.app.core.database.VehicleWithLatestOdometer
+import com.driveverse.app.core.database.DriveVerseDatabase
+import com.driveverse.app.core.database.VehicleDeletionJobEntity
+import androidx.room.withTransaction
 import com.driveverse.app.core.domain.account.AccountInputValidator
 import com.driveverse.app.core.domain.auth.AuthRepository
 import com.driveverse.app.core.domain.vehicle.VehicleDraft
@@ -26,6 +29,8 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -40,6 +45,8 @@ class RoomVehicleRepository @Inject constructor(
     private val authRepository: AuthRepository,
     private val vehicleDao: VehicleDao,
     private val userAccountDao: UserAccountDao,
+    private val database: DriveVerseDatabase,
+    private val documentFiles: VehicleDocumentFiles,
 ) : VehicleRepository {
     @OptIn(ExperimentalCoroutinesApi::class)
     override val garage: Flow<VehicleGarageState> = authRepository.authState
@@ -50,7 +57,10 @@ class RoomVehicleRepository @Inject constructor(
                 vehicleDao.observeVehicles(user.uid).map { rows ->
                     if (authRepository.currentUser()?.uid != user.uid) VehicleGarageState.SignedOut
                     else VehicleGarageState.SignedIn(rows.map { it.toDomain() })
-                }.onStart { emit(VehicleGarageState.Loading) }
+                }.onStart {
+                    emit(VehicleGarageState.Loading)
+                    resumeVehicleDeletions(user.uid)
+                }
             }
         }
         .catch { emit(VehicleGarageState.StorageError) }
@@ -99,12 +109,17 @@ class RoomVehicleRepository @Inject constructor(
         val normalized = validDraft(draft.copy(initialOdometerKm = null)) ?: return VehicleResult.Failure(VehicleFailureCode.INVALID_INPUT)
         return safely {
             if (!isStillOwner(uid)) return@safely VehicleResult.Failure(VehicleFailureCode.NOT_AUTHENTICATED)
-            val existing = vehicleDao.getVehicle(uid, vehicleId) ?: return@safely VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
-            val updated = normalized.toEntity(vehicleId, uid, existing.createdAtMs, System.currentTimeMillis())
-            if (updated.ownerUid != existing.ownerUid || vehicleDao.updateVehicle(updated) != 1) {
-                VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
-            } else {
-                VehicleResult.Success(Unit)
+            database.withTransaction {
+                val existing = vehicleDao.getVehicle(uid, vehicleId) ?: return@withTransaction VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
+                val logs = database.vehicleM2Dao().fuel(uid, vehicleId)
+                if (logs.isNotEmpty() && (normalized.fuelType == FuelType.ELECTRIC || logs.any {
+                        !com.driveverse.app.core.domain.vehicle.VehicleM2Rules.compatible(
+                            requireNotNull(normalized.vehicleType), null, FuelType.valueOf(it.fuelType),
+                        )
+                    })) return@withTransaction VehicleResult.Failure(VehicleFailureCode.INVALID_INPUT)
+                val updated = normalized.toEntity(vehicleId, uid, existing.createdAtMs, maxOf(existing.createdAtMs, System.currentTimeMillis()))
+                if (vehicleDao.updateVehicle(updated) != 1) VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
+                else VehicleResult.Success(Unit)
             }
         }
     }
@@ -114,8 +129,29 @@ class RoomVehicleRepository @Inject constructor(
         if (vehicleId.isBlank()) return VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
         return safely {
             if (!isStillOwner(uid)) return@safely VehicleResult.Failure(VehicleFailureCode.NOT_AUTHENTICATED)
-            val deleted = vehicleDao.deleteVehicle(uid, vehicleId)
-            if (deleted == 1) VehicleResult.Success(Unit) else VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
+            withContext(Dispatchers.IO) {
+                documentFiles.locked {
+                    if (!isStillOwner(uid)) return@locked VehicleResult.Failure(VehicleFailureCode.NOT_AUTHENTICATED)
+                    val jobs = database.vehicleM2Dao().vehicleDeletionJobs(uid)
+                    if (vehicleDao.getVehicle(uid, vehicleId) == null && jobs.none { it.vehicleId == vehicleId })
+                        return@locked VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
+                    database.vehicleM2Dao().markVehicleDeleting(VehicleDeletionJobEntity(uid, vehicleId))
+                    documentFiles.deleteVehicle(uid, vehicleId)
+                    val deleted = vehicleDao.deleteVehicle(uid, vehicleId)
+                    if (deleted == 1) VehicleResult.Success(Unit) else VehicleResult.Failure(VehicleFailureCode.NOT_FOUND)
+                }
+            }
+        }
+    }
+
+    private suspend fun resumeVehicleDeletions(uid: String) = withContext(Dispatchers.IO) {
+        documentFiles.locked {
+            if (!isStillOwner(uid)) return@locked
+            for (job in database.vehicleM2Dao().vehicleDeletionJobs(uid)) {
+                if (!isStillOwner(uid)) return@locked
+                documentFiles.deleteVehicle(uid, job.vehicleId)
+                vehicleDao.deleteVehicle(uid, job.vehicleId)
+            }
         }
     }
 

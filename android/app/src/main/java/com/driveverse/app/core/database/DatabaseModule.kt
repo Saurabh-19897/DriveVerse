@@ -18,7 +18,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): DriveVerseDatabase =
         Room.databaseBuilder(context, DriveVerseDatabase::class.java, "driveverse.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build()
 
     @Provides
@@ -26,6 +26,51 @@ object DatabaseModule {
 
     @Provides
     fun provideVehicleDao(database: DriveVerseDatabase): VehicleDao = database.vehicleDao()
+
+    @Provides
+    fun provideVehicleM2Dao(database: DriveVerseDatabase): VehicleM2Dao = database.vehicleM2Dao()
+
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("""CREATE TABLE vehicle_deletion_jobs (
+                owner_uid TEXT NOT NULL, vehicle_id TEXT NOT NULL, PRIMARY KEY(owner_uid, vehicle_id),
+                FOREIGN KEY(owner_uid, vehicle_id) REFERENCES vehicles(owner_uid, vehicle_id) ON DELETE CASCADE
+            )""")
+            db.execSQL("""CREATE TABLE odometer_readings_new (
+                reading_id TEXT NOT NULL PRIMARY KEY, owner_uid TEXT NOT NULL, vehicle_id TEXT NOT NULL,
+                reading_tenths_km INTEGER NOT NULL CHECK(reading_tenths_km BETWEEN 0 AND 99999999),
+                recorded_at_ms INTEGER NOT NULL, source TEXT NOT NULL CHECK(source IN ('INITIAL', 'STANDALONE', 'FUEL')),
+                FOREIGN KEY(owner_uid, vehicle_id) REFERENCES vehicles(owner_uid, vehicle_id) ON DELETE CASCADE
+            )""")
+            db.execSQL("""INSERT INTO odometer_readings_new
+                (reading_id, owner_uid, vehicle_id, reading_tenths_km, recorded_at_ms, source)
+                SELECT reading_id, owner_uid, vehicle_id, reading_tenths_km, recorded_at_ms, source FROM odometer_readings""")
+            db.execSQL("DROP TABLE odometer_readings")
+            db.execSQL("ALTER TABLE odometer_readings_new RENAME TO odometer_readings")
+            db.execSQL("CREATE UNIQUE INDEX index_odometer_readings_owner_uid_vehicle_id_recorded_at_ms ON odometer_readings(owner_uid, vehicle_id, recorded_at_ms)")
+            db.execSQL("CREATE UNIQUE INDEX index_odometer_readings_owner_uid_vehicle_id_reading_id ON odometer_readings(owner_uid, vehicle_id, reading_id)")
+            db.execSQL("""CREATE TABLE vehicle_documents (
+                document_id TEXT NOT NULL PRIMARY KEY, owner_uid TEXT NOT NULL, vehicle_id TEXT NOT NULL,
+                category TEXT NOT NULL, display_name TEXT NOT NULL, mime_type TEXT NOT NULL,
+                size_bytes INTEGER NOT NULL CHECK(size_bytes BETWEEN 1 AND 10000000),
+                state TEXT NOT NULL CHECK(state IN ('READY', 'DELETING')), created_at_ms INTEGER NOT NULL,
+                FOREIGN KEY(owner_uid, vehicle_id) REFERENCES vehicles(owner_uid, vehicle_id) ON DELETE CASCADE
+            )""")
+            db.execSQL("CREATE INDEX index_vehicle_documents_owner_uid_vehicle_id_created_at_ms ON vehicle_documents(owner_uid, vehicle_id, created_at_ms)")
+            db.execSQL("""CREATE TABLE fuel_logs (
+                log_id TEXT NOT NULL PRIMARY KEY, owner_uid TEXT NOT NULL, vehicle_id TEXT NOT NULL,
+                refuelled_at_ms INTEGER NOT NULL, fuel_type TEXT NOT NULL, unit TEXT NOT NULL,
+                quantity_milli INTEGER NOT NULL CHECK(quantity_milli > 0),
+                cost_minor INTEGER NOT NULL CHECK(cost_minor >= 0), currency TEXT NOT NULL,
+                full_tank INTEGER NOT NULL CHECK(full_tank IN (0, 1)), reading_id TEXT, station TEXT, notes TEXT,
+                FOREIGN KEY(owner_uid, vehicle_id) REFERENCES vehicles(owner_uid, vehicle_id) ON DELETE CASCADE,
+                FOREIGN KEY(owner_uid, vehicle_id, reading_id)
+                    REFERENCES odometer_readings(owner_uid, vehicle_id, reading_id)
+            )""")
+            db.execSQL("CREATE UNIQUE INDEX index_fuel_logs_owner_uid_vehicle_id_refuelled_at_ms ON fuel_logs(owner_uid, vehicle_id, refuelled_at_ms)")
+            db.execSQL("CREATE UNIQUE INDEX index_fuel_logs_owner_uid_vehicle_id_reading_id ON fuel_logs(owner_uid, vehicle_id, reading_id)")
+        }
+    }
 
     val MIGRATION_2_3 = object : Migration(2, 3) {
         override fun migrate(db: SupportSQLiteDatabase) {

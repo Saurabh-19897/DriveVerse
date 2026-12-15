@@ -39,7 +39,7 @@ class UserAccountMigrationTest {
             legacy.version = 1
         }
         database = Room.databaseBuilder(context, DriveVerseDatabase::class.java, databaseName)
-            .addMigrations(DatabaseModule.MIGRATION_1_2, DatabaseModule.MIGRATION_2_3)
+            .addMigrations(DatabaseModule.MIGRATION_1_2, DatabaseModule.MIGRATION_2_3, DatabaseModule.MIGRATION_3_4)
             .allowMainThreadQueries()
             .build()
     }
@@ -47,7 +47,7 @@ class UserAccountMigrationTest {
     @Test
     fun migrationAddsOwnerScopedVehiclesAndInitialOdometerWithoutDestructiveFallback() = runBlocking {
         val db = database.openHelper.writableDatabase
-        assertEquals(3, db.version)
+        assertEquals(4, db.version)
         assertEquals(1, scalarCount(db, "SELECT COUNT(*) FROM foundation_metadata WHERE `key` = 'existing'"))
         assertEquals(0, scalarCount(db, "SELECT COUNT(*) FROM pragma_table_info('vehicles') WHERE name = 'current_odometer'"))
 
@@ -229,12 +229,12 @@ class UserAccountMigrationTest {
             legacy.version = 2
         }
         database = Room.databaseBuilder(context, DriveVerseDatabase::class.java, databaseName)
-            .addMigrations(DatabaseModule.MIGRATION_2_3)
+            .addMigrations(DatabaseModule.MIGRATION_2_3, DatabaseModule.MIGRATION_3_4)
             .allowMainThreadQueries()
             .build()
 
         val db = database.openHelper.writableDatabase
-        assertEquals(3, db.version)
+        assertEquals(4, db.version)
         assertEquals("retained-v2", db.query("SELECT value FROM foundation_metadata WHERE `key`='existing'").use { cursor -> cursor.moveToFirst(); cursor.getString(0) })
         assertEquals("Owner A", database.userAccountDao().getProfile("migrate-a")?.displayName)
         assertEquals(1, scalarCount(db, "SELECT enabled FROM notification_preferences WHERE owner_uid='migrate-a' AND category='VEHICLE_MAINTENANCE'"))

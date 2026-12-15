@@ -107,6 +107,7 @@ class VehicleViewModel @Inject constructor(
         mutableState.update { it.copy(busy = true, errorMessage = null) }
         val result = repository.deleteVehicle(vehicleId)
         if (result is VehicleResult.Success) selectVehicle(null)
+        if (result is VehicleResult.Failure && result.code == VehicleFailureCode.STORAGE_FAILURE) reload()
         return complete(result) { it.copy(busy = false) }
     }
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Phase 05 M2 implementation (2026-12-15)
+
+- Added local vehicle document import, private viewing, deletion and file reconciliation. Added fuel log CRUD, compatible full-to-full mileage and canonical odometer history.
+- Added Room v3→v4 migration, owner-scoped relationships and resumable vehicle/account file cleanup. M2 VEH-005–VEH-008 passed the scoped verification gates. See [M2 verification](docs/testing/PHASE_05_M2_VERIFICATION.md). Phase 05 remains IN PROGRESS.
+
 ## Unreleased — Phase 05 M1 verification (2026-12-15)
 - M1 VEH-001–VEH-004 passed the scoped verification gates. Fixed account-switch state clearing and account deletion confirmation ordering; added migration, repository, validation and UI regression coverage.
 - Verified local offline CRUD and restart, disposable account isolation and deletion, and relevant regressions. See [M1 verification](docs/testing/PHASE_05_M1_VERIFICATION.md). Phase 05 remains IN PROGRESS; M2–M4 are unauthorized.

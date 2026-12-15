@@ -1,0 +1,830 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 4,
+    "identityHash": "dace6390c757de9d653aebdd8f709302",
+    "entities": [
+      {
+        "tableName": "foundation_metadata",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`key` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`key`))",
+        "fields": [
+          {
+            "fieldPath": "key",
+            "columnName": "key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "value",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "key"
+          ]
+        }
+      },
+      {
+        "tableName": "user_profiles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`owner_uid` TEXT NOT NULL, `display_name` TEXT NOT NULL, `profile_photo_path` TEXT, `created_at_ms` INTEGER NOT NULL, `updated_at_ms` INTEGER NOT NULL, PRIMARY KEY(`owner_uid`))",
+        "fields": [
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "profilePhotoPath",
+            "columnName": "profile_photo_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAtMs",
+            "columnName": "created_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtMs",
+            "columnName": "updated_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "owner_uid"
+          ]
+        }
+      },
+      {
+        "tableName": "notification_preferences",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`owner_uid` TEXT NOT NULL, `category` TEXT NOT NULL, `enabled` INTEGER NOT NULL DEFAULT 0, `updated_at_ms` INTEGER NOT NULL, PRIMARY KEY(`owner_uid`, `category`), FOREIGN KEY(`owner_uid`) REFERENCES `user_profiles`(`owner_uid`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "category",
+            "columnName": "category",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "enabled",
+            "columnName": "enabled",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "updatedAtMs",
+            "columnName": "updated_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "owner_uid",
+            "category"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "user_profiles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "owner_uid"
+            ],
+            "referencedColumns": [
+              "owner_uid"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "privacy_preferences",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`owner_uid` TEXT NOT NULL, `share_profile_in_trips` INTEGER NOT NULL DEFAULT 0, `location_sharing_default` INTEGER NOT NULL DEFAULT 0, `updated_at_ms` INTEGER NOT NULL, PRIMARY KEY(`owner_uid`), FOREIGN KEY(`owner_uid`) REFERENCES `user_profiles`(`owner_uid`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "shareProfileInTrips",
+            "columnName": "share_profile_in_trips",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "locationSharingDefault",
+            "columnName": "location_sharing_default",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "updatedAtMs",
+            "columnName": "updated_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "owner_uid"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "user_profiles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "owner_uid"
+            ],
+            "referencedColumns": [
+              "owner_uid"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "emergency_contacts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`owner_uid` TEXT NOT NULL, `contact_id` TEXT NOT NULL, `display_name` TEXT NOT NULL, `phone_number` TEXT NOT NULL, `relationship` TEXT, `position` INTEGER NOT NULL, `created_at_ms` INTEGER NOT NULL, `updated_at_ms` INTEGER NOT NULL, PRIMARY KEY(`owner_uid`, `contact_id`), FOREIGN KEY(`owner_uid`) REFERENCES `user_profiles`(`owner_uid`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contactId",
+            "columnName": "contact_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "phoneNumber",
+            "columnName": "phone_number",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "relationship",
+            "columnName": "relationship",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "position",
+            "columnName": "position",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtMs",
+            "columnName": "created_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtMs",
+            "columnName": "updated_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "owner_uid",
+            "contact_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_emergency_contacts_owner_uid_position",
+            "unique": false,
+            "columnNames": [
+              "owner_uid",
+              "position"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_emergency_contacts_owner_uid_position` ON `${TABLE_NAME}` (`owner_uid`, `position`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "user_profiles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "owner_uid"
+            ],
+            "referencedColumns": [
+              "owner_uid"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "account_deletion_jobs",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`owner_uid` TEXT NOT NULL, `photo_object_path` TEXT, `phase` TEXT NOT NULL, `requested_at_ms` INTEGER NOT NULL, PRIMARY KEY(`owner_uid`))",
+        "fields": [
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "photoObjectPath",
+            "columnName": "photo_object_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "phase",
+            "columnName": "phase",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "requestedAtMs",
+            "columnName": "requested_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "owner_uid"
+          ]
+        }
+      },
+      {
+        "tableName": "vehicles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`vehicle_id` TEXT NOT NULL, `owner_uid` TEXT NOT NULL, `vehicle_type` TEXT NOT NULL, `nickname` TEXT NOT NULL, `manufacturer` TEXT, `model` TEXT, `variant` TEXT, `manufacturing_year` INTEGER, `registration_number` TEXT, `fuel_type` TEXT, `engine_capacity_cc` INTEGER, `fuel_capacity_milliunits` INTEGER, `purchase_date` TEXT, `colour` TEXT, `transmission_type` TEXT, `registration_date` TEXT, `registration_expiry_date` TEXT, `insurance_provider` TEXT, `insurance_policy_number` TEXT, `insurance_start_date` TEXT, `insurance_expiry_date` TEXT, `created_at_ms` INTEGER NOT NULL, `updated_at_ms` INTEGER NOT NULL, PRIMARY KEY(`vehicle_id`), FOREIGN KEY(`owner_uid`) REFERENCES `user_profiles`(`owner_uid`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "vehicleId",
+            "columnName": "vehicle_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vehicleType",
+            "columnName": "vehicle_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nickname",
+            "columnName": "nickname",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "manufacturer",
+            "columnName": "manufacturer",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "model",
+            "columnName": "model",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "variant",
+            "columnName": "variant",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "manufacturingYear",
+            "columnName": "manufacturing_year",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "registrationNumber",
+            "columnName": "registration_number",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fuelType",
+            "columnName": "fuel_type",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "engineCapacityCc",
+            "columnName": "engine_capacity_cc",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fuelCapacityMilliunits",
+            "columnName": "fuel_capacity_milliunits",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "purchaseDate",
+            "columnName": "purchase_date",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "colour",
+            "columnName": "colour",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "transmissionType",
+            "columnName": "transmission_type",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "registrationDate",
+            "columnName": "registration_date",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "registrationExpiryDate",
+            "columnName": "registration_expiry_date",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "insuranceProvider",
+            "columnName": "insurance_provider",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "insurancePolicyNumber",
+            "columnName": "insurance_policy_number",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "insuranceStartDate",
+            "columnName": "insurance_start_date",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "insuranceExpiryDate",
+            "columnName": "insurance_expiry_date",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAtMs",
+            "columnName": "created_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtMs",
+            "columnName": "updated_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "vehicle_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_vehicles_owner_uid_vehicle_id",
+            "unique": true,
+            "columnNames": [
+              "owner_uid",
+              "vehicle_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_vehicles_owner_uid_vehicle_id` ON `${TABLE_NAME}` (`owner_uid`, `vehicle_id`)"
+          },
+          {
+            "name": "index_vehicles_owner_uid_updated_at_ms",
+            "unique": false,
+            "columnNames": [
+              "owner_uid",
+              "updated_at_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_vehicles_owner_uid_updated_at_ms` ON `${TABLE_NAME}` (`owner_uid`, `updated_at_ms`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "user_profiles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "owner_uid"
+            ],
+            "referencedColumns": [
+              "owner_uid"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "odometer_readings",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`reading_id` TEXT NOT NULL, `owner_uid` TEXT NOT NULL, `vehicle_id` TEXT NOT NULL, `reading_tenths_km` INTEGER NOT NULL, `recorded_at_ms` INTEGER NOT NULL, `source` TEXT NOT NULL, PRIMARY KEY(`reading_id`), FOREIGN KEY(`owner_uid`, `vehicle_id`) REFERENCES `vehicles`(`owner_uid`, `vehicle_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "readingId",
+            "columnName": "reading_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vehicleId",
+            "columnName": "vehicle_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "readingTenthsKm",
+            "columnName": "reading_tenths_km",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recordedAtMs",
+            "columnName": "recorded_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "reading_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_odometer_readings_owner_uid_vehicle_id_recorded_at_ms",
+            "unique": true,
+            "columnNames": [
+              "owner_uid",
+              "vehicle_id",
+              "recorded_at_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_odometer_readings_owner_uid_vehicle_id_recorded_at_ms` ON `${TABLE_NAME}` (`owner_uid`, `vehicle_id`, `recorded_at_ms`)"
+          },
+          {
+            "name": "index_odometer_readings_owner_uid_vehicle_id_reading_id",
+            "unique": true,
+            "columnNames": [
+              "owner_uid",
+              "vehicle_id",
+              "reading_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_odometer_readings_owner_uid_vehicle_id_reading_id` ON `${TABLE_NAME}` (`owner_uid`, `vehicle_id`, `reading_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "vehicles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "owner_uid",
+              "vehicle_id"
+            ],
+            "referencedColumns": [
+              "owner_uid",
+              "vehicle_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "vehicle_documents",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`document_id` TEXT NOT NULL, `owner_uid` TEXT NOT NULL, `vehicle_id` TEXT NOT NULL, `category` TEXT NOT NULL, `display_name` TEXT NOT NULL, `mime_type` TEXT NOT NULL, `size_bytes` INTEGER NOT NULL, `state` TEXT NOT NULL, `created_at_ms` INTEGER NOT NULL, PRIMARY KEY(`document_id`), FOREIGN KEY(`owner_uid`, `vehicle_id`) REFERENCES `vehicles`(`owner_uid`, `vehicle_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "documentId",
+            "columnName": "document_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vehicleId",
+            "columnName": "vehicle_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "category",
+            "columnName": "category",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mimeType",
+            "columnName": "mime_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sizeBytes",
+            "columnName": "size_bytes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "state",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtMs",
+            "columnName": "created_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "document_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_vehicle_documents_owner_uid_vehicle_id_created_at_ms",
+            "unique": false,
+            "columnNames": [
+              "owner_uid",
+              "vehicle_id",
+              "created_at_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_vehicle_documents_owner_uid_vehicle_id_created_at_ms` ON `${TABLE_NAME}` (`owner_uid`, `vehicle_id`, `created_at_ms`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "vehicles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "owner_uid",
+              "vehicle_id"
+            ],
+            "referencedColumns": [
+              "owner_uid",
+              "vehicle_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "fuel_logs",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`log_id` TEXT NOT NULL, `owner_uid` TEXT NOT NULL, `vehicle_id` TEXT NOT NULL, `refuelled_at_ms` INTEGER NOT NULL, `fuel_type` TEXT NOT NULL, `unit` TEXT NOT NULL, `quantity_milli` INTEGER NOT NULL, `cost_minor` INTEGER NOT NULL, `currency` TEXT NOT NULL, `full_tank` INTEGER NOT NULL, `reading_id` TEXT, `station` TEXT, `notes` TEXT, PRIMARY KEY(`log_id`), FOREIGN KEY(`owner_uid`, `vehicle_id`) REFERENCES `vehicles`(`owner_uid`, `vehicle_id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`owner_uid`, `vehicle_id`, `reading_id`) REFERENCES `odometer_readings`(`owner_uid`, `vehicle_id`, `reading_id`) ON UPDATE NO ACTION ON DELETE NO ACTION)",
+        "fields": [
+          {
+            "fieldPath": "logId",
+            "columnName": "log_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vehicleId",
+            "columnName": "vehicle_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "refuelledAtMs",
+            "columnName": "refuelled_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fuelType",
+            "columnName": "fuel_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "unit",
+            "columnName": "unit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "quantityMilli",
+            "columnName": "quantity_milli",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "costMinor",
+            "columnName": "cost_minor",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "currency",
+            "columnName": "currency",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fullTank",
+            "columnName": "full_tank",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "readingId",
+            "columnName": "reading_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "station",
+            "columnName": "station",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "log_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_fuel_logs_owner_uid_vehicle_id_refuelled_at_ms",
+            "unique": true,
+            "columnNames": [
+              "owner_uid",
+              "vehicle_id",
+              "refuelled_at_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_fuel_logs_owner_uid_vehicle_id_refuelled_at_ms` ON `${TABLE_NAME}` (`owner_uid`, `vehicle_id`, `refuelled_at_ms`)"
+          },
+          {
+            "name": "index_fuel_logs_owner_uid_vehicle_id_reading_id",
+            "unique": true,
+            "columnNames": [
+              "owner_uid",
+              "vehicle_id",
+              "reading_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_fuel_logs_owner_uid_vehicle_id_reading_id` ON `${TABLE_NAME}` (`owner_uid`, `vehicle_id`, `reading_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "vehicles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "owner_uid",
+              "vehicle_id"
+            ],
+            "referencedColumns": [
+              "owner_uid",
+              "vehicle_id"
+            ]
+          },
+          {
+            "table": "odometer_readings",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "owner_uid",
+              "vehicle_id",
+              "reading_id"
+            ],
+            "referencedColumns": [
+              "owner_uid",
+              "vehicle_id",
+              "reading_id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "vehicle_deletion_jobs",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`owner_uid` TEXT NOT NULL, `vehicle_id` TEXT NOT NULL, PRIMARY KEY(`owner_uid`, `vehicle_id`), FOREIGN KEY(`owner_uid`, `vehicle_id`) REFERENCES `vehicles`(`owner_uid`, `vehicle_id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "ownerUid",
+            "columnName": "owner_uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vehicleId",
+            "columnName": "vehicle_id",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "owner_uid",
+            "vehicle_id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "vehicles",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "owner_uid",
+              "vehicle_id"
+            ],
+            "referencedColumns": [
+              "owner_uid",
+              "vehicle_id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dace6390c757de9d653aebdd8f709302')"
+    ]
+  }
+}

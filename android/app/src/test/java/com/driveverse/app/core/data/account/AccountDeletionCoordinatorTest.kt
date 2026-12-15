@@ -26,12 +26,38 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class AccountDeletionCoordinatorTest {
+    @Test
+    fun confirmedDeletionRemovesOnlyTargetVehicleFiles() = runBlocking {
+        val root = kotlin.io.path.createTempDirectory("driveverse-m2-deletion-test").toFile()
+        try {
+            val files = com.driveverse.app.core.data.vehicle.VehicleDocumentFiles(TestContext(root))
+            fun createFixture(owner: String): File {
+                val hash = java.security.MessageDigest.getInstance("SHA-256").digest(owner.toByteArray())
+                    .joinToString("") { "%02x".format(it.toInt() and 255) }
+                return File(root, "vehicle_documents/$hash/${java.util.UUID.randomUUID()}/${java.util.UUID.randomUUID()}.bin")
+                    .apply { parentFile!!.mkdirs(); writeText("synthetic") }
+            }
+            val target = createFixture(TEST_UID)
+            val other = createFixture(OTHER_UID)
+            val dao = FakeAccountDao()
+            val coordinator = AccountDeletionCoordinator(
+                FakeAuthRepository(), dao, FakeStorage(), FakeDeviceTokens(),
+                FakeAccountDeletionConfirmationJournal(), TestContext(root), files,
+            )
+            assertEquals(AccountDeletionResult.Deleted, coordinator.deleteCurrentAccount())
+            assertFalse(target.exists())
+            assertTrue(other.exists())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
     @Test
     fun photoCleanupFailurePreservesRetryJobAndStopsDeletion() = runBlocking {
         val dao = FakeAccountDao().apply {
@@ -242,6 +268,7 @@ class AccountDeletionCoordinatorTest {
             tokens,
             FakeAccountDeletionConfirmationJournal(),
             blockedContext,
+            com.driveverse.app.core.data.vehicle.VehicleDocumentFiles(blockedContext),
         )
 
         assertEquals(
@@ -300,6 +327,7 @@ class AccountDeletionCoordinatorTest {
         deviceTokenRepository = tokens,
         confirmationJournal = confirmationJournal,
         context = context,
+        documentFiles = com.driveverse.app.core.data.vehicle.VehicleDocumentFiles(context),
     )
 
     private class TestContext(

@@ -15,3 +15,5 @@ Deep links/QR invitations are untrusted: authenticate, preview and confirm befor
 ## Approved Phase 05 M1 vehicle flow
 
 The Vehicles tab opens an owner-scoped Garage. Authenticated flow: Garage → Add vehicle → Vehicle details; Garage → Vehicle details → Edit vehicle; Vehicle details → confirmed delete → Garage. Home's “Your garage” opens Garage and displays only the real local vehicle count/empty/signed-out state. Nested routes carry only an opaque vehicle ID; repository lookup always pairs it with active Auth UID. Signed-out access displays an authentication-required state and never reuses prior-account UI state. Type selection controls applicable form fields. No M2–M4 action or route is exposed in M1. See [Phase 05 M0 design](../technical/PHASE_05_VEHICLE_MANAGEMENT.md).
+
+M2 adds Vehicle details → Vehicle documents, Fuel log and mileage, or Odometer history. Document import selects a category before opening the system picker. Viewing uses the in-app preview. Fuel and odometer forms return to their respective lists after saving. Deletion requires confirmation.

@@ -49,7 +49,7 @@ class RoomVehicleRepositoryTest {
     fun createLocalDatabaseAndRepository() {
         database = Room.inMemoryDatabaseBuilder(context, DriveVerseDatabase::class.java).build()
         auth = MutableTestAuthRepository(ACCOUNT_A)
-        repository = RoomVehicleRepository(auth, database.vehicleDao(), database.userAccountDao())
+        repository = RoomVehicleRepository(auth, database.vehicleDao(), database.userAccountDao(), database, com.driveverse.app.core.data.vehicle.VehicleDocumentFiles(context))
     }
 
     @After
@@ -227,14 +227,14 @@ class RoomVehicleRepositoryTest {
         var reopened: DriveVerseDatabase? = null
         try {
             reopened = Room.databaseBuilder(context, DriveVerseDatabase::class.java, name).build()
-            val firstRepository = RoomVehicleRepository(auth, reopened.vehicleDao(), reopened.userAccountDao())
+            val firstRepository = RoomVehicleRepository(auth, reopened.vehicleDao(), reopened.userAccountDao(), reopened, com.driveverse.app.core.data.vehicle.VehicleDocumentFiles(context))
             val car = (firstRepository.createVehicle(
                 VehicleDraft(VehicleType.CAR, "Offline car", initialOdometerKm = BigDecimal("123.4")),
             ) as VehicleResult.Success).value
             reopened.close()
             auth.switchTo(null)
             reopened = Room.databaseBuilder(context, DriveVerseDatabase::class.java, name).build()
-            val secondRepository = RoomVehicleRepository(auth, reopened.vehicleDao(), reopened.userAccountDao())
+            val secondRepository = RoomVehicleRepository(auth, reopened.vehicleDao(), reopened.userAccountDao(), reopened, com.driveverse.app.core.data.vehicle.VehicleDocumentFiles(context))
             assertEquals(VehicleGarageState.SignedOut, secondRepository.garage.first())
             auth.switchTo(ACCOUNT_B)
             assertNull(secondRepository.observeVehicle(car.vehicleId).first())
@@ -246,7 +246,7 @@ class RoomVehicleRepositoryTest {
         }
     }
 
-    private class MutableTestAuthRepository(initial: AuthUser?) : AuthRepository {
+    class MutableTestAuthRepository(initial: AuthUser?) : AuthRepository {
         private val state = MutableStateFlow(initial)
         private var activeUser: AuthUser? = initial
         override val authState: Flow<AuthUser?> = state
